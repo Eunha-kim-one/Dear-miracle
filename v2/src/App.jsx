@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import Messenger from './components/Messenger.jsx'
-import Board from './components/Board.jsx'
+import Messenger from './components/messenger/Messenger.jsx'
+import Board from './components/board/Board.jsx'
 import './App.css'
 
 function App() {

@@ -1,5 +1,5 @@
 import React from 'react'
-import WindowFrame from './WindowFrame.jsx'
+import WindowFrame from '../common/WindowFrame.jsx'
 
 const Board = ({ onClose }) => {
   return (

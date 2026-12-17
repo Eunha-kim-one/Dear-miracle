@@ -1,5 +1,5 @@
 import React from 'react'
-import WindowFrame from './WindowFrame.jsx'
+import WindowFrame from '../common/WindowFrame.jsx'
 import { useState } from 'react'
 import MessageBubble from './MessageBubble.jsx'
 import ConversationList from './ConversationList.jsx'

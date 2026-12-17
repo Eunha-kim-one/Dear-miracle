@@ -63,5 +63,41 @@ service cloud.firestore {
       allow delete: if isMember()
         && resource.data.authorUid == request.auth.uid;
     }
+        match /messages/{messageId} {
+
+      // 메시지를 보낸 사람과 받은 사람만 조회 가능
+      allow read: if request.auth != null
+        && (
+          resource.data.fromUid == request.auth.uid
+          || resource.data.toUid == request.auth.uid
+        );
+
+      // 로그인한 사용자는 자신의 이름으로만 메시지 전송 가능
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly([
+          'fromUid', 'toUid', 'from', 'to',
+          'body', 'postId', 'read', 'createdAt'
+        ])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.from ==
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname
+        && request.resource.data.to ==
+          get(/databases/$(database)/documents/users/$(request.resource.data.toUid)).data.nickname
+        && request.resource.data.body is string
+        && request.resource.data.body.size() >= 1
+        && request.resource.data.body.size() <= 5000
+        && request.resource.data.postId is string
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time;
+
+      // 받은 사람만 읽음 상태 변경 가능
+      allow update: if request.auth != null
+        && resource.data.toUid == request.auth.uid
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['read'])
+        && request.resource.data.read == true;
+    }
   }
 }

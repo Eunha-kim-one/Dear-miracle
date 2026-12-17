@@ -66,6 +66,21 @@ function App() {
     }
   ])
 
+  const [posts, setPosts] = useState([
+    {
+      id: 1,
+      author: currentUser,
+      title: '디어미라클 V2',
+      content: '새로운 게시판입니다!'
+    },
+    {
+      id: 2,
+      author: userA,
+      title: '첫 게시글',
+      content: '안녕하세요!'
+    }
+  ])
+
   return (
     <>
       {/* 바탕화면 아이콘들을 모아서 배치하는 영역 */}
@@ -141,6 +156,10 @@ function App() {
             onActivate={() => setActiveWindow('board')}
             position={boardPosition}
             setPosition={setBoardPosition}
+
+            posts={posts}
+            setPosts={setPosts}
+            currentUser={currentUser}
           />
         )}
       </div>

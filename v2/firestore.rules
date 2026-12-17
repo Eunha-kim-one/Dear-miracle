@@ -1,0 +1,67 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 사용자 정보 관리
+    match /users/{userId} {
+
+      allow read: if request.auth != null;
+
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['nickname'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 1
+        && request.resource.data.nickname.size() <= 30;
+    }
+
+    // 게시판 데이터 관리
+    match /posts/{postId} {
+
+      // 로그인과 닉네임 등록 여부 확인
+      function isMember() {
+        return request.auth != null
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      }
+
+      // 제목 및 본문 유효성 검사
+      function validContent() {
+        return request.resource.data.title is string
+          && request.resource.data.title.size() >= 1
+          && request.resource.data.title.size() <= 100
+          && request.resource.data.content is string
+          && request.resource.data.content.size() >= 1
+          && request.resource.data.content.size() <= 5000;
+      }
+
+      // 등록된 사용자만 게시글 조회
+      allow read: if isMember();
+
+      // 게시글 작성
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly([
+          'title', 'content', 'author', 'authorUid',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.author ==
+           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.nickname
+        && validContent()
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      // 작성자 본인만 수정
+      allow update: if isMember()
+        && resource.data.authorUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['title', 'content', 'updatedAt'])
+        && validContent()
+        && request.resource.data.updatedAt == request.time;
+
+      // 작성자 본인만 삭제
+      allow delete: if isMember()
+        && resource.data.authorUid == request.auth.uid;
+    }
+  }
+}

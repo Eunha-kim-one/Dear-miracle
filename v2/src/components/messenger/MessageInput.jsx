@@ -1,41 +1,56 @@
 import { useState } from 'react'
 
-// 부모에게 전송을 요청할 함수와 비활성화 여부를 전달받음
 const MessageInput = ({ onSend, disabled }) => {
 
-    // 입력 중인 글자는 이 컴포넌트에서만 관리
-    const [input, setInput] = useState('')
+    const [text, setText] = useState('')
+
+    // 전송 중인지 확인
+    const [isSending, setIsSending] = useState(false)
+
+    const handleSubmit = async (e) => {
+
+        e.preventDefault()
+
+        if (disabled || isSending || !text.trim()) {
+            return
+        }
+
+        setIsSending(true)
+
+        try {
+
+            // 부모의 전송 함수가 끝날 때까지 기다림
+            const success = await onSend(text)
+
+            // 전송 성공 시에만 입력창 초기화
+            if (success) {
+                setText('')
+            }
+
+        } finally {
+            setIsSending(false)
+        }
+    }
 
     return (
-        <div>
-            {/* 입력창과 State를 연결 */}
+        <form onSubmit={handleSubmit}>
+
             <input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
                 placeholder="메시지를 입력하세요"
-                disabled={disabled}
+                disabled={disabled || isSending}
+                maxLength={5000}
             />
 
             <button
-                disabled={disabled}
-                onClick={() => {
-                    // 전송이 비활성화되어 있거나 빈 메시지라면 종료
-                    if (disabled || input.trim() === '') {
-                        return
-                    }
-
-                    // 부모에게 입력한 글자를 전달
-                    // 발신자와 수신자가 누구인지는 이 컴포넌트가 알 필요 없음
-                    onSend(input)
-
-                    // 전송 요청 후 입력창 초기화
-                    setInput('')
-                }}
+                type="submit"
+                disabled={disabled || isSending || !text.trim()}
             >
-                메시지 전송
+                {isSending ? '전송 중...' : '메시지 전송'}
             </button>
-            
-        </div>
+
+        </form>
     )
 }
 

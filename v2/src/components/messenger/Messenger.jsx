@@ -1,17 +1,16 @@
-import React from 'react'
 import WindowFrame from '../common/WindowFrame.jsx'
 import { useState } from 'react'
 import MessageBubble from './MessageBubble.jsx'
 import ConversationList from './ConversationList.jsx'
 import MessageInput from './MessageInput.jsx'
+import { sendMessage } from '../../services/messages.js'
 
-// App에서 닫기 함수, 메시지 배열, 메시지 변경 함수를 전달받음
-// 메시지 State의 주인은 App이지만 Messenger에서도 변경을 요청할 수 있음
 const Messenger = ({
     onClose,
     messages,
-    setMessages,
+    messagesError,
     currentUser,
+    currentUserUid,
     users,
     zIndex,
     onActivate,
@@ -20,43 +19,62 @@ const Messenger = ({
     titlebarRef
 }) => {
 
-    // 현재 선택된 대화 상대를 보관하는 State
-    // 처음에는 아무 대화 상대도 선택하지 않은 상태
-    const [selectedUser, setSelectedUser] = useState(null)
+    // 선택한 대화 상대의 UID 저장
+    const [selectedUserUid, setSelectedUserUid] = useState(null)
 
-    // 전체 메시지 중 현재 선택한 상대와의 대화만 골라냄
-    // filter는 원본 messages 배열을 변경하지 않음
+    // 메시지 전송 오류 관리
+    const [sendError, setSendError] = useState('')
+
+    // 선택한 UID와 일치하는 사용자 정보 찾기
+    const selectedUser = users.find(
+        (user) => user.uid === selectedUserUid
+    )
+
+    // 선택한 상대와 주고받은 메시지만 추출
     const filteredMessages = messages.filter((message) => (
 
-        // 내가 선택한 상대에게 보낸 메시지
-        (message.sender === currentUser &&
-            message.receiver === selectedUser)
+        (message.senderUid === currentUserUid &&
+            message.receiverUid === selectedUserUid)
 
-        || // 또는
+        ||
 
-        // 선택한 상대가 나에게 보낸 메시지
-        (message.sender === selectedUser &&
-            message.receiver === currentUser)
+        (message.senderUid === selectedUserUid &&
+            message.receiverUid === currentUserUid)
     ))
 
-    // 자식 컴포넌트가 전달한 글자를 받아 메시지 객체로 만드는 함수
-    const handleSend = (text) => {
+    // 실제 메시지 전송 함수
+    const handleSend = async (text) => {
 
-        // 대화 상대가 없다면 메시지를 만들지 않음
-        if (selectedUser === null) {
-            return
+        const cleanText = text.trim()
+
+        // 대화 상대가 없거나 내용이 비어 있으면 종료
+        if (!selectedUser || !cleanText) {
+            return false
         }
 
-        // 기존 메시지를 유지하고 새로운 메시지 추가
-        setMessages([
-            ...messages,
-            {
-                id: Date.now(),
+        setSendError('')
+
+        try {
+
+            // messages.js의 저장 함수 호출
+            await sendMessage({
+                senderUid: currentUserUid,
+                receiverUid: selectedUser.uid,
                 sender: currentUser,
-                receiver: selectedUser,
-                text: text
-            }
-        ])
+                receiver: selectedUser.nickname,
+                text: cleanText
+            })
+
+            // 전송 성공
+            return true
+
+        } catch (error) {
+
+            console.error('메시지 전송 실패:', error.code)
+            setSendError('메시지 전송에 실패했습니다.')
+
+            return false
+        }
     }
 
     return (
@@ -70,28 +88,36 @@ const Messenger = ({
             titlebarRef={titlebarRef}
         >
 
-            {/* 분리한 대화 목록 컴포넌트 배치 */}
             <ConversationList
                 users={users}
-                onSelect={setSelectedUser}
+                onSelect={setSelectedUserUid}
             />
 
-            {/* 선택된 상대와 주고받은 메시지만 화면에 표시 */}
-            <p>대화 상대: {selectedUser}</p>
+            {users.length === 0 && (
+                <p>등록된 대화 상대가 없습니다.</p>
+            )}
+
+            <p>
+                대화 상대: {selectedUser?.nickname}
+            </p>
+
+            {messagesError && <p>{messagesError}</p>}
+
             {filteredMessages.map((message) => (
                 <MessageBubble
                     key={message.id}
                     sender={message.sender}
                     text={message.text}
-                    isMine={message.sender === currentUser}
+                    isMine={message.senderUid === currentUserUid}
                 />
             ))}
 
-            {/* 입력 및 전송 요청을 담당하는 자식 컴포넌트 */}
             <MessageInput
                 onSend={handleSend}
-                disabled={selectedUser === null}
+                disabled={!selectedUser}
             />
+
+            {sendError && <p>{sendError}</p>}
 
         </WindowFrame>
     )

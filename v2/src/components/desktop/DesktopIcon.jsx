@@ -5,7 +5,9 @@ import './DesktopIcon.css'
 // symbol: 이미지가 없을 때 대신 표시할 이모지
 // label: 아이콘 이름
 // onOpen: 클릭 시 창을 여는 함수
-const DesktopIcon = ({ label, icon, symbol, onOpen }) => {
+const DesktopIcon = ({ label, icon, symbol, onOpen, badgeCount = 0
+
+}) => {
     return (
 
         <button className="desktop-icon" onClick={onOpen}>
@@ -20,6 +22,12 @@ const DesktopIcon = ({ label, icon, symbol, onOpen }) => {
             )}
 
             <span>{label}</span>
+            {/* 알림 개수가 있을 때만 배지 표시 */}
+            {badgeCount > 0 && (
+                <span className="icon-badge">
+                    {badgeCount > 99 ? '99+' : badgeCount}
+                </span>
+            )}
 
         </button>
 

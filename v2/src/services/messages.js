@@ -6,7 +6,9 @@ import {
     query,
     where,
     onSnapshot,
-    serverTimestamp
+    serverTimestamp,
+    doc,
+    updateDoc
 } from 'firebase/firestore'
 
 // 메시지 컬렉션 위치
@@ -129,4 +131,20 @@ export const watchMessages = (uid, callback, onError) => {
         unsubscribeSent()
         unsubscribeReceived()
     }
+}
+
+// 여러 메시지를 읽음 상태로 변경
+export const markMessagesRead = async (messageIds) => {
+
+    // 변경할 메시지가 없다면 종료
+    if (messageIds.length === 0) return
+
+    await Promise.all(
+        messageIds.map((id) =>
+            updateDoc(
+                doc(db, 'messages', id),
+                { read: true }
+            )
+        )
+    )
 }

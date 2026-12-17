@@ -19,6 +19,7 @@
     font-size: 12px;
     text-shadow: 0 1px 4px #333;
     cursor: pointer;
+    position: relative;
 }
 
 /* 이미지 아이콘 크기 */
@@ -37,4 +38,28 @@
 .desktop-icon:hover {
     background: rgba(255, 255, 255, 0.2);
     border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* 아이콘 오른쪽 위 알림 배지 */
+.desktop-icon .icon-badge {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #d83b3b;
+    color: white;
+
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: bold;
+    text-shadow: none;
 }

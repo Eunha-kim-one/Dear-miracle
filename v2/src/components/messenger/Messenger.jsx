@@ -1,9 +1,9 @@
 import WindowFrame from '../common/WindowFrame.jsx'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import MessageBubble from './MessageBubble.jsx'
 import ConversationList from './ConversationList.jsx'
 import MessageInput from './MessageInput.jsx'
-import { sendMessage } from '../../services/messages.js'
+import { sendMessage, markMessagesRead } from '../../services/messages.js'
 
 const Messenger = ({
     onClose,
@@ -41,6 +41,52 @@ const Messenger = ({
         (message.senderUid === selectedUserUid &&
             message.receiverUid === currentUserUid)
     ))
+
+    // 현재 열람 중인 대화의 메시지를 읽음 처리
+    useEffect(() => {
+
+        // 대화 상대가 없거나 메신저가 뒤에 있다면 종료
+        if (!selectedUserUid || zIndex !== 2) return
+
+        const handleReadMessages = () => {
+
+            // 브라우저 탭이 보이지 않으면 읽음 처리하지 않음
+            if (document.visibilityState !== 'visible') return
+
+            // 선택한 상대에게 받은 안 읽은 메시지만 찾기
+            const unreadMessageIds = messages
+                .filter((message) =>
+                    message.senderUid === selectedUserUid &&
+                    message.receiverUid === currentUserUid &&
+                    message.read === false
+                )
+                .map((message) => message.id)
+
+            if (unreadMessageIds.length === 0) return
+
+            // 읽음 상태 변경 요청
+            markMessagesRead(unreadMessageIds)
+                .catch((error) => {
+                    console.error('읽음 처리 실패:', error.code)
+                })
+        }
+
+        handleReadMessages()
+
+        // 다른 브라우저 탭에서 돌아올 때도 읽음 처리
+        document.addEventListener(
+            'visibilitychange',
+            handleReadMessages
+        )
+
+        return () => {
+            document.removeEventListener(
+                'visibilitychange',
+                handleReadMessages
+            )
+        }
+
+    }, [messages, selectedUserUid, currentUserUid, zIndex])
 
     // 실제 메시지 전송 함수
     const handleSend = async (text) => {

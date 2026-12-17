@@ -1,0 +1,14 @@
+.window-frame {
+  width: 400px;
+  border: 2px solid #8999b4;
+  border-radius: 8px;
+  background: white;
+  padding: 16px;
+  margin: 16px;
+  box-shadow: 4px 4px 12px #00000020;
+}
+
+.window-content {
+  padding: 16px;
+  color: #333;
+}

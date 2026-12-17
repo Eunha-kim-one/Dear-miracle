@@ -1,15 +1,18 @@
-import { useState, useRef } from 'react'
+import { useRef } from 'react'
 import './WindowFrame.css'
 
 // 모든 창에서 공통으로 사용하는 제목 표시줄과 콘텐츠 영역
 const WindowFrame = ({
-    title, onClose, children, zIndex, onActivate
+    title,
+    onClose,
+    children,
+    zIndex,
+    onActivate,
+    position,
+    setPosition,
+    titlebarRef
 }) => {
-    // 원래 창 위치에서 얼마나 움직였는지 저장
-    const [position, setPosition] = useState({
-        x: 0,
-        y: 0
-    })
+    
     // 드래그 시작 시점의 정보를 보관하는 상자
     // 화면에 표시할 정보가 아니므로 useRef 사용
     // null은 아직 기록된 시작 위치가 없다는 뜻
@@ -82,6 +85,7 @@ const WindowFrame = ({
             {/* 창의 제목 표시줄 */}
             <div
                 className="titlebar"
+                ref={titlebarRef}
                 onPointerDown={handlePointerDown}
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}

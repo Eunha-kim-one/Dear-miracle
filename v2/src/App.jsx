@@ -1,10 +1,27 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Messenger from './components/messenger/Messenger.jsx'
 import Board from './components/board/Board.jsx'
 import './App.css'
 import DesktopIcon from './components/desktop/DesktopIcon.jsx'
+import { restoreWindowIfOutside } from './utils/window.js'
+
+
+
+// 각 창의 기본 위치를 한곳에서 관리
+// 창을 복구할 때도 이 좌표를 재사용
+const initialPositions = {
+  messenger: { x: 150, y: 50 },
+  board: { x: 650, y: 100 }
+}
+
 
 function App() {
+
+  // 실제 메신저 제목 표시줄을 참조하기 위한 상자
+  const messengerTitlebarRef = useRef(null)
+
+  // 실제 게시판 제목 표시줄을 참조하기 위한 상자
+  const boardTitlebarRef = useRef(null)
 
   // 테스트용 사용자 이름을 변수로 관리
   const currentUser = '은하'
@@ -16,6 +33,15 @@ function App() {
 
   const [isOpen, setIsOpen] = useState(false)
   const [isBoardOpen, setIsBoardOpen] = useState(false)
+
+  // 메신저의 현재 위치를 관리
+  const [messengerPosition, setMessengerPosition] =
+    useState(initialPositions.messenger)
+
+  // 게시판의 현재 위치를 관리
+  const [boardPosition, setBoardPosition] =
+    useState(initialPositions.board)
+
   // 현재 가장 앞으로 표시할 창의 이름을 저장
   // 처음에는 활성화된 창이 없는 상태
   const [activeWindow, setActiveWindow] = useState(null)
@@ -53,6 +79,13 @@ function App() {
 
             // 메신저 창을 가장 앞으로 가져오기
             setActiveWindow('messenger')
+
+            // 공통 창 복구 함수 호출
+            restoreWindowIfOutside(
+              messengerTitlebarRef,
+              setMessengerPosition,
+              initialPositions.messenger
+            )
           }}
         />
 
@@ -65,6 +98,13 @@ function App() {
 
             // 게시판 창을 가장 앞으로 가져오기
             setActiveWindow('board')
+
+            // 공통 창 복구 함수 호출
+            restoreWindowIfOutside(
+              boardTitlebarRef,
+              setBoardPosition,
+              initialPositions.board
+            )
           }}
         />
       </div>
@@ -80,6 +120,14 @@ function App() {
             currentUser={currentUser}
             users={users}
 
+            titlebarRef={messengerTitlebarRef}
+
+            // 현재 창의 위치
+            position={messengerPosition}
+
+            // 창의 위치를 변경할 수 있는 함수
+            setPosition={setMessengerPosition}
+
             zIndex={activeWindow === 'messenger' ? 2 : 1}
             onActivate={() => setActiveWindow('messenger')}
           />
@@ -87,9 +135,12 @@ function App() {
 
         {isBoardOpen && (
           <Board
+            titlebarRef={boardTitlebarRef}
             onClose={() => setIsBoardOpen(false)}
             zIndex={activeWindow === 'board' ? 2 : 1}
             onActivate={() => setActiveWindow('board')}
+            position={boardPosition}
+            setPosition={setBoardPosition}
           />
         )}
       </div>

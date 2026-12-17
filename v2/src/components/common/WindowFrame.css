@@ -7,12 +7,18 @@
     --border: rgba(0, 0, 0, 0.30);
     --shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
     --text: #1b1b1b;
-    position: relative;
+    /* 다른 요소의 일반적인 배치 흐름에서 벗어나
+   기준 영역의 좌표를 사용하여 독립적으로 배치 */
+    position: absolute;
 
     /* 창의 공통 디자인 */
     width: 420px;
     max-width: calc(100% - 32px);
-    margin: 16px;
+    /* 지정한 좌표와 실제 창 위치를 일치시키기 위해 여백 제거 */
+    margin: 0;
+
+    /* 실제 창에서는 클릭과 드래그를 허용 */
+    pointer-events: auto;
     box-sizing: border-box;
     border-radius: 10px;
     overflow: hidden;

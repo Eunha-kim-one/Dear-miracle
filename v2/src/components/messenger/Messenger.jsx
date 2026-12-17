@@ -8,13 +8,16 @@ import MessageInput from './MessageInput.jsx'
 // App에서 닫기 함수, 메시지 배열, 메시지 변경 함수를 전달받음
 // 메시지 State의 주인은 App이지만 Messenger에서도 변경을 요청할 수 있음
 const Messenger = ({
-    onClose, 
-    messages, 
-    setMessages, 
-    currentUser, 
+    onClose,
+    messages,
+    setMessages,
+    currentUser,
     users,
     zIndex,
-    onActivate
+    onActivate,
+    position,
+    setPosition,
+    titlebarRef
 }) => {
 
     // 현재 선택된 대화 상대를 보관하는 State
@@ -57,12 +60,15 @@ const Messenger = ({
     }
 
     return (
-        <WindowFrame 
-            title="메신저" 
+        <WindowFrame
+            title="메신저"
             onClose={onClose}
             zIndex={zIndex}
             onActivate={onActivate}
-            >
+            position={position}
+            setPosition={setPosition}
+            titlebarRef={titlebarRef}
+        >
 
             {/* 분리한 대화 목록 컴포넌트 배치 */}
             <ConversationList

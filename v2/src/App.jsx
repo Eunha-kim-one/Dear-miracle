@@ -16,6 +16,9 @@ function App() {
 
   const [isOpen, setIsOpen] = useState(false)
   const [isBoardOpen, setIsBoardOpen] = useState(false)
+  // 현재 가장 앞으로 표시할 창의 이름을 저장
+  // 처음에는 활성화된 창이 없는 상태
+  const [activeWindow, setActiveWindow] = useState(null)
   const [messages, setMessages] = useState([
     {
       id: 1,
@@ -39,35 +42,55 @@ function App() {
 
   return (
     <>
-            {/* 바탕화면 아이콘들을 모아서 배치하는 영역 */}
+      {/* 바탕화면 아이콘들을 모아서 배치하는 영역 */}
       <div className="desktop-icons">
         <DesktopIcon
           label="메신저"
           symbol="✉️"
-          onOpen={() => setIsOpen(true)}
+          onOpen={() => {
+            // 메신저 창을 열기
+            setIsOpen(true)
+
+            // 메신저 창을 가장 앞으로 가져오기
+            setActiveWindow('messenger')
+          }}
         />
 
         <DesktopIcon
           label="게시판"
           symbol="📋"
-          onOpen={() => setIsBoardOpen(true)}
+          onOpen={() => {
+            // 게시판 창을 열기
+            setIsBoardOpen(true)
+
+            // 게시판 창을 가장 앞으로 가져오기
+            setActiveWindow('board')
+          }}
         />
       </div>
 
       {/* 실제로 열려 있는 창들을 표시하는 영역 */}
       <div className="desktop-windows">
         {isOpen && (
+
           <Messenger
             onClose={() => setIsOpen(false)}
             messages={messages}
             setMessages={setMessages}
             currentUser={currentUser}
             users={users}
+
+            zIndex={activeWindow === 'messenger' ? 2 : 1}
+            onActivate={() => setActiveWindow('messenger')}
           />
         )}
 
         {isBoardOpen && (
-          <Board onClose={() => setIsBoardOpen(false)} />
+          <Board
+            onClose={() => setIsBoardOpen(false)}
+            zIndex={activeWindow === 'board' ? 2 : 1}
+            onActivate={() => setActiveWindow('board')}
+          />
         )}
       </div>
     </>

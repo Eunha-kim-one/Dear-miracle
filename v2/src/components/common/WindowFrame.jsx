@@ -2,7 +2,9 @@ import { useState, useRef } from 'react'
 import './WindowFrame.css'
 
 // 모든 창에서 공통으로 사용하는 제목 표시줄과 콘텐츠 영역
-const WindowFrame = ({ title, onClose, children }) => {
+const WindowFrame = ({
+    title, onClose, children, zIndex, onActivate
+}) => {
     // 원래 창 위치에서 얼마나 움직였는지 저장
     const [position, setPosition] = useState({
         x: 0,
@@ -65,7 +67,17 @@ const WindowFrame = ({ title, onClose, children }) => {
 
     return (
         <div className="window-frame"
-            style={{ left: position.x, top: position.y }}>
+
+            // 창을 누르면 부모에게 활성화 요청
+            onPointerDown={onActivate}
+
+            // 창의 위치와 앞뒤 순서를 함께 적용
+            style={{
+                left: position.x,
+                top: position.y,
+                zIndex: zIndex
+            }}
+        >
 
             {/* 창의 제목 표시줄 */}
             <div

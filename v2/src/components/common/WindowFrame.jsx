@@ -1,12 +1,81 @@
+import { useState, useRef } from 'react'
 import './WindowFrame.css'
 
 // 모든 창에서 공통으로 사용하는 제목 표시줄과 콘텐츠 영역
 const WindowFrame = ({ title, onClose, children }) => {
+    // 원래 창 위치에서 얼마나 움직였는지 저장
+    const [position, setPosition] = useState({
+        x: 0,
+        y: 0
+    })
+    // 드래그 시작 시점의 정보를 보관하는 상자
+    // 화면에 표시할 정보가 아니므로 useRef 사용
+    // null은 아직 기록된 시작 위치가 없다는 뜻
+    const dragStart = useRef(null)
+
+    // 기존 handlePointerDown 함수는 이 아래에 유지
+
+    // 제목 표시줄을 누른 순간 실행되는 함수
+    // 제목 표시줄을 누른 순간의 포인터 및 창 위치를 기록
+    const handlePointerDown = (e) => {
+
+        // 닫기 버튼을 눌렀을 때는 드래그를 시작하지 않음
+        if (e.target.closest('button')) {
+            return
+        }
+
+        // 드래그 시작 시점의 정보를 저장
+        dragStart.current = {
+            pointerX: e.clientX,
+            pointerY: e.clientY,
+            windowX: position.x,
+            windowY: position.y
+        }
+
+        console.log('드래그 시작 정보:', dragStart.current)
+        // 포인터가 제목 표시줄 밖으로 벗어나더라도
+        // 해당 제목 표시줄이 계속 포인터 이벤트를 받도록 설정
+        e.currentTarget.setPointerCapture(e.pointerId)
+    }
+
+
+    // 포인터가 움직일 때 실행되는 함수
+    const handlePointerMove = (e) => {
+
+        // 드래그를 시작하지 않았다면 창을 움직이지 않음
+        if (dragStart.current === null) {
+            return
+        }
+
+        // 현재 포인터 위치에서 처음 누른 위치를 빼서 이동량 계산
+        const deltaX = e.clientX - dragStart.current.pointerX
+        const deltaY = e.clientY - dragStart.current.pointerY
+
+        // 드래그 시작 당시의 창 위치에 이동량을 더함
+        setPosition({
+            x: dragStart.current.windowX + deltaX,
+            y: dragStart.current.windowY + deltaY
+        })
+    }
+
+    // 포인터를 놓으면 드래그 시작 정보를 삭제
+    const handlePointerUp = () => {
+        dragStart.current = null
+    }
+
     return (
-        <div className="window-frame">
+        <div className="window-frame"
+            style={{ left: position.x, top: position.y }}>
 
             {/* 창의 제목 표시줄 */}
-            <div className="titlebar">
+            <div
+                className="titlebar"
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
+                onLostPointerCapture={handlePointerUp}
+            >
 
                 <div className="title-left">
                     {/* 기존 디어미라클의 작은 사각형 장식 */}

@@ -7,6 +7,7 @@
     --border: rgba(0, 0, 0, 0.30);
     --shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
     --text: #1b1b1b;
+    position: relative;
 
     /* 창의 공통 디자인 */
     width: 420px;
@@ -25,18 +26,26 @@
 
 /* 제목 표시줄 */
 .window-frame .titlebar {
+    cursor: grab;
+    /* 잡을 수 있는 손 모양 표시 */
+    touch-action: none;
+    /* 터치 드래그 중 브라우저 스크롤 방지 */
+    user-select: none;
+    /* 제목 텍스트가 드래그로 선택되는 것 방지 */
     height: 30px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 0 8px 0 10px;
-    background: linear-gradient(
-        to bottom,
-        var(--titlebar-top),
-        var(--titlebar-bot)
-    );
+    background: linear-gradient(to bottom,
+            var(--titlebar-top),
+            var(--titlebar-bot));
     border-bottom: 1px solid rgba(0, 0, 0, 0.18);
     color: #222;
+}
+
+.window-frame .titlebar:active {
+    cursor: grabbing;
 }
 
 /* 창 제목과 장식 아이콘 */
@@ -92,4 +101,3 @@
     padding: 8px;
     color: var(--text);
 }
-

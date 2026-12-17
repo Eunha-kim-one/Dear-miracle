@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Messenger from './components/messenger/Messenger.jsx'
 import Board from './components/board/Board.jsx'
 import './App.css'
+import DesktopIcon from './components/desktop/DesktopIcon.jsx'
 
 function App() {
 
@@ -38,32 +39,38 @@ function App() {
 
   return (
     <>
-      <h1>Dear Miracle V2</h1>
-
-      <button onClick={() => setIsOpen(true)}>
-        메신저 열기
-      </button>
-
-      {isOpen && (
-        <Messenger
-          onClose={() => setIsOpen(false)}
-          messages={messages}
-          setMessages={setMessages}
-          currentUser={currentUser}
-          users={users}
+            {/* 바탕화면 아이콘들을 모아서 배치하는 영역 */}
+      <div className="desktop-icons">
+        <DesktopIcon
+          label="메신저"
+          symbol="✉️"
+          onOpen={() => setIsOpen(true)}
         />
-      )}
 
-      {/* 게시판 */}
-      <button onClick={() => setIsBoardOpen(true)}>
-        게시판 열기
-      </button>
+        <DesktopIcon
+          label="게시판"
+          symbol="📋"
+          onOpen={() => setIsBoardOpen(true)}
+        />
+      </div>
 
-      {isBoardOpen && (
-        <Board onClose={() => setIsBoardOpen(false)} />
-      )}
+      {/* 실제로 열려 있는 창들을 표시하는 영역 */}
+      <div className="desktop-windows">
+        {isOpen && (
+          <Messenger
+            onClose={() => setIsOpen(false)}
+            messages={messages}
+            setMessages={setMessages}
+            currentUser={currentUser}
+            users={users}
+          />
+        )}
+
+        {isBoardOpen && (
+          <Board onClose={() => setIsBoardOpen(false)} />
+        )}
+      </div>
     </>
-
   )
 }
 

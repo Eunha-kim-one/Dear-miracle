@@ -1,0 +1,40 @@
+.desktop-icon {
+    /* 이미지와 이름을 위아래로 배치 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    width: 80px;
+    height: 85px;
+    padding: 6px;
+
+    /* 기본 버튼 디자인 제거 */
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    color: white;
+    font-size: 12px;
+    text-shadow: 0 1px 4px #333;
+    cursor: pointer;
+}
+
+/* 이미지 아이콘 크기 */
+.desktop-icon img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+
+/* 임시 이모지 아이콘 크기 */
+.desktop-icon .icon-symbol {
+    font-size: 36px;
+}
+
+/* 마우스를 올렸을 때 선택 영역 표시 */
+.desktop-icon:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+}

@@ -7,3 +7,23 @@ body {
     background-attachment: fixed;
     min-height: 100vh;
 }
+
+/* 바탕화면 아이콘을 왼쪽에 세로로 배치 */
+.desktop-icons {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 창들은 아이콘 영역의 오른쪽에 배치 */
+.desktop-windows {
+    margin-left: 120px;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}

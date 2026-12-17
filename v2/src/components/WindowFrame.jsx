@@ -6,7 +6,10 @@ const WindowFrame = ({ title, onClose, children }) => {
     return (
         <div className="window-frame">
 
-            {/* 제목과 닫기 버튼 */}
+            <h2>{title}</h2>
+            <button onClick={onClose}>
+                닫기
+            </button>
 
             <div className="window-content">
                 {children}

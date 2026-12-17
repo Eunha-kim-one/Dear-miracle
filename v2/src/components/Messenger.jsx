@@ -1,26 +1,31 @@
 import React from 'react'
 import WindowFrame from './WindowFrame.jsx'
 import { useState } from 'react'
+import MessageBubble from './MessageBubble.jsx'
 
-const Messenger = ({ onClose }) => {
-    const [messages, setMessages] = useState([
-        { id: 1, sender: '은하', text: '안녕하세요!' },
-        { id: 2, sender: '유저A', text: '반가워요!' },
-        { id: 3, sender: '은하', text: '디어미라클 V2입니다.' }
-    ])
+// App에서 닫기 함수, 메시지 배열, 메시지 변경 함수를 전달받음
+// 메시지 State의 주인은 App이지만 Messenger에서도 변경을 요청할 수 있음
+const Messenger = ({ onClose, messages, setMessages }) => {
+    
 
     // 사용자가 입력창에 작성한 글자를 보관하는 공간
     // input: 현재 입력된 글자
     // setInput: 입력된 글자를 변경하는 함수
     // useState(''): 처음에는 아무 글자도 없는 상태
     const [input, setInput] = useState('')
+    // 현재 사용자를 나타내는 임시 변수
+    // 나중에는 실제 로그인 정보로 교체할 예정
+    const currentUser = '은하'
 
     return (
         <WindowFrame title="메신저" onClose={onClose}>
             {messages.map((message) => (
-                <p key={message.id}>
-                    {message.sender}: {message.text}
-                </p>
+                <MessageBubble
+                    key={message.id}
+                    sender={message.sender}
+                    text={message.text}
+                    isMine={message.sender === currentUser}
+                />
             ))}
             {/* 메시지를 작성하는 입력창 */}
             <input
@@ -41,7 +46,7 @@ const Messenger = ({ onClose }) => {
                 // 빈 메시지 검사 코드 추가
                 // 입력값의 앞뒤 공백을 제거한 뒤 빈 문자열인지 검사
                 // 내용이 없으면 함수 실행을 종료하여 메시지 전송을 막음
-                
+
                 if (input.trim() === '') {
                     return
                 }

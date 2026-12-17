@@ -1,0 +1,95 @@
+.window-frame {
+    /* 기존 디어미라클 디자인 변수 */
+    --titlebar-top: #f7f7f7;
+    --titlebar-bot: #e9e9e9;
+    --frame: rgba(255, 255, 255, 0.60);
+    --glass: rgba(255, 255, 255, 0.40);
+    --border: rgba(0, 0, 0, 0.30);
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+    --text: #1b1b1b;
+
+    /* 창의 공통 디자인 */
+    width: 420px;
+    max-width: calc(100% - 32px);
+    margin: 16px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    background: var(--frame);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text);
+}
+
+/* 제목 표시줄 */
+.window-frame .titlebar {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px 0 10px;
+    background: linear-gradient(
+        to bottom,
+        var(--titlebar-top),
+        var(--titlebar-bot)
+    );
+    border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+    color: #222;
+}
+
+/* 창 제목과 장식 아이콘 */
+.window-frame .title-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.window-frame .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid rgba(0, 0, 0, 0.22);
+    background: rgba(255, 255, 255, 0.75);
+    flex: 0 0 auto;
+}
+
+.window-frame .title {
+    color: #222;
+    font-size: 12px;
+    font-weight: normal;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 창 제어 버튼 */
+.window-frame .title-btns {
+    display: flex;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+
+.window-frame .btn {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border-radius: 2px;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+    color: #222;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* 창 내부 콘텐츠 */
+.window-frame .window-content {
+    background: var(--glass);
+    padding: 8px;
+    color: var(--text);
+}
+

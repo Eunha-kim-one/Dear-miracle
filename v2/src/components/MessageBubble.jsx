@@ -1,4 +1,5 @@
 import React from 'react'
+import './MessageBubble.css'
 
 // 부모 컴포넌트에서 발신자와 메시지 내용을 Props로 전달받음
 const MessageBubble = ({ sender, text, isMine }) => {

@@ -6,6 +6,7 @@ import { useWindows } from './hooks/useWindows.js'
 import { useDesktopData } from './hooks/useDesktopData.js'
 import { useAuthProfile } from './hooks/useAuthProfile.js'
 import { useState } from 'react'
+import { useWallpaper } from './hooks/useWallpaper.js'
 import './App.css'
 
 function App() {
@@ -32,6 +33,12 @@ function App() {
     openWindow,
     getWindowProps
   } = useWindows(authUser?.uid)
+
+  // 배경화면 변경 및 복원 기능
+  const {
+    changeWallpaper,
+    resetWallpaper
+  } = useWallpaper()
 
   // 바탕화면에 필요한 실시간 데이터 가져오기
   const {
@@ -239,6 +246,20 @@ function App() {
           symbol="📋"
           onOpen={handleOpenBoard}
         />
+
+        <DesktopIcon
+          label="배경 변경"
+          symbol="🖼️"
+          onOpen={changeWallpaper}
+        />
+
+        <DesktopIcon
+          label="기본 배경"
+          symbol="↩️"
+          onOpen={resetWallpaper}
+        />
+
+
       </div>
 
       {/* 열려 있는 창 표시 */}
@@ -260,7 +281,7 @@ function App() {
             posts={posts}
             onClearPostLink={handleClearPostLink}
             onOpenLinkedPost={handleOpenLinkedPost}
-            
+
           />
         )}
 

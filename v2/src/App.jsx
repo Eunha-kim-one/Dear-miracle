@@ -3,6 +3,7 @@ import Messenger from './components/messenger/Messenger.jsx'
 import Board from './components/board/Board.jsx'
 import DesktopIcon from './components/desktop/DesktopIcon.jsx'
 import Memo from './components/memo/Memo.jsx'
+import DesktopEffects from './components/desktop/DesktopEffects.jsx'
 import { useWindows } from './hooks/useWindows.js'
 import { useDesktopData } from './hooks/useDesktopData.js'
 import { useAuthProfile } from './hooks/useAuthProfile.js'
@@ -228,6 +229,8 @@ function App() {
 
   return (
     <>
+      <DesktopEffects />
+      
       {/* 바탕화면 아이콘 영역 */}
       <div className="desktop-icons">
 
@@ -262,7 +265,7 @@ function App() {
 
 
       </div>
-      
+
       {/* 메모 위젯 */}
       <Memo />
 

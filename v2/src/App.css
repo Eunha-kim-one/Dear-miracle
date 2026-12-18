@@ -13,6 +13,7 @@ body {
     position: fixed;
     top: 20px;
     left: 20px;
+    z-index: 1;
 
     display: flex;
     flex-direction: column;
@@ -29,4 +30,5 @@ body {
 
     /* 투명한 창 배치 영역이 바탕화면 아이콘 클릭을 방해하지 않도록 설정 */
     pointer-events: none;
+    z-index: 2;
 }

@@ -64,6 +64,34 @@ function App() {
     })
   }
 
+  // 연결 게시글 정보만 초기화
+  const handleClearPostLink = (target) => {
+
+    setConversationTarget((previous) => {
+
+      // 전송 도중 대화 상대가 바뀌었다면 유지
+      if (previous !== target) return previous
+
+      return {
+        ...previous,
+        postId: ''
+      }
+    })
+  }
+
+  // 게시판에서 작성자에게 쪽지 보내기
+  const handleOpenPostMessage = (uid, postId) => {
+
+    // 본인에게는 쪽지를 보내지 않음
+    if (!authUser || !uid || uid === authUser.uid) return
+
+    // 대화 상대와 연결 게시글 지정
+    handleSelectConversation(uid, postId)
+
+    // 메신저 창 열기
+    openWindow('messenger')
+  }
+
   // 메신저 열기
   const handleOpenMessenger = () => {
 
@@ -179,6 +207,8 @@ function App() {
             currentUser={profile.nickname}
             currentUserUid={authUser.uid}
             users={users}
+            posts={posts}
+            onClearPostLink={handleClearPostLink}
           />
         )}
 
@@ -190,6 +220,7 @@ function App() {
             postsError={postsError}
             currentUser={profile.nickname}
             currentUserUid={authUser.uid}
+            onMessageAuthor={handleOpenPostMessage}
           />
         )}
 

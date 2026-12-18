@@ -16,7 +16,8 @@ const Board = ({
     posts,
     currentUser,
     currentUserUid,
-    postsError
+    postsError,
+    onMessageAuthor
 }) => {
 
     // 게시글 작성 및 수정 상태
@@ -226,6 +227,18 @@ const Board = ({
                                 삭제
                             </button>
                         </>
+                    )}
+                    
+                    {/* 다른 사용자의 게시글에서만 쪽지 버튼 표시 */}
+                    {!isOwner && selectedPost.authorUid && (
+                        <button
+                            onClick={() => onMessageAuthor(
+                                selectedPost.authorUid,
+                                selectedPost.id
+                            )}
+                        >
+                            작성자에게 쪽지 보내기
+                        </button>
                     )}
 
                     <button

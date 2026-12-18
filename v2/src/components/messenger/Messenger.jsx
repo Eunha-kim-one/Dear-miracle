@@ -23,11 +23,18 @@ const Messenger = ({
     setPosition,
     titlebarRef,
     conversationTarget,
-    onSelectConversation
+    onSelectConversation,
+    posts,
+    onClearPostLink,
 }) => {
 
     // 부모에게 전달받은 대화 상대 UID
     const selectedUserUid = conversationTarget?.uid ?? null
+
+    // 현재 연결된 게시글 정보
+    const linkedPost = posts.find(
+        (post) => post.id === conversationTarget?.postId
+    )
 
     // 메시지 전송 오류 관리
     const [sendError, setSendError] = useState('')
@@ -132,8 +139,14 @@ const Messenger = ({
                 receiverUid: selectedUser.uid,
                 sender: currentUser,
                 receiver: selectedUser.nickname,
-                text: cleanText
+                text: cleanText,
+                postId: conversationTarget?.postId ?? ''
             })
+
+            // 전송 성공 후 게시글 연결만 해제
+            if (conversationTarget?.postId) {
+                onClearPostLink(conversationTarget)
+            }
 
             // 전송 성공
             return true
@@ -186,6 +199,24 @@ const Messenger = ({
                     isMine={message.senderUid === currentUserUid}
                 />
             ))}
+
+            {/* 연결된 게시글이 있을 때만 표시 */}
+            {conversationTarget?.postId && (
+                <div>
+                    <p>
+                        연결 게시글:
+                        {linkedPost?.title ?? '현재 목록에 없는 게시글'}
+                    </p>
+
+                    <button
+                        onClick={() =>
+                            onClearPostLink(conversationTarget)
+                        }
+                    >
+                        연결 취소
+                    </button>
+                </div>
+            )}
 
             <MessageInput
                 onSend={handleSend}

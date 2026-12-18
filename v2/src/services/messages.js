@@ -20,7 +20,8 @@ export const sendMessage = async ({
     receiverUid,
     sender,
     receiver,
-    text
+    text,
+    postId = ' '
 }) => {
 
     await addDoc(messagesRef, {
@@ -29,7 +30,7 @@ export const sendMessage = async ({
         from: sender,
         to: receiver,
         body: text,
-        postId: '',
+        postId: postId,
         read: false,
         createdAt: serverTimestamp()
     })
@@ -51,7 +52,8 @@ const convertMessages = (snapshot) => {
             receiver: data.to,
             text: data.body,
             read: data.read,
-            createdAt: data.createdAt
+            createdAt: data.createdAt,
+            postId: data.postId ?? ''
         }
     })
 }

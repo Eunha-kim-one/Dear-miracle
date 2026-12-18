@@ -1,12 +1,5 @@
 .window-frame {
-    /* 기존 디어미라클 디자인 변수 */
-    --titlebar-top: #f7f7f7;
-    --titlebar-bot: #e9e9e9;
-    --frame: rgba(255, 255, 255, 0.60);
-    --glass: rgba(255, 255, 255, 0.40);
-    --border: rgba(0, 0, 0, 0.30);
-    --shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
-    --text: #1b1b1b;
+    
     /* 다른 요소의 일반적인 배치 흐름에서 벗어나
    기준 영역의 좌표를 사용하여 독립적으로 배치 */
     position: absolute;

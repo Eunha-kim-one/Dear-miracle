@@ -1,4 +1,5 @@
 import WindowFrame from '../common/WindowFrame.jsx'
+import './Board.css'
 import { useState } from 'react'
 import {
     createPost,
@@ -145,109 +146,156 @@ const Board = ({
             setPosition={setPosition}
             titlebarRef={titlebarRef}
         >
-            <input
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="제목을 입력하세요"
-                maxLength={100}
-                disabled={isBusy}
-            />
+            <div className="board-ui">
 
-            <textarea
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="내용을 입력하세요"
-                maxLength={5000}
-                disabled={isBusy}
-            />
+                {/* 게시글 작성 및 수정 영역 */}
+                <div className="board-editor">
 
-            <button
-                onClick={handleSavePost}
-                disabled={isBusy}
-            >
-                {editingPostId === null
-                    ? '게시글 등록'
-                    : '수정 저장'}
-            </button>
-
-            {editingPostId !== null && (
-                <button
-                    onClick={resetEditor}
-                    disabled={isBusy}
-                >
-                    수정 취소
-                </button>
-            )}
-
-            {/* 오류가 발생하면 안내 표시 */}
-            {postsError && <p>{postsError}</p>}
-            {actionError && <p>{actionError}</p>}
-
-            {/* 게시글이 없을 때 표시 */}
-            {!postsError && posts.length === 0 && (
-                <p>게시글이 없습니다.</p>
-            )}
-
-            {/* Firestore에서 전달받은 게시글 목록 */}
-            {posts.map((post) => (
-                <div key={post.id}>
-                    <button
-                        onClick={() => onSelectPost(post.id)}
+                    <input
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="제목을 입력하세요"
+                        aria-label="게시글 제목"
+                        maxLength={100}
                         disabled={isBusy}
-                    >
-                        {post.title}
-                    </button>
+                    />
 
-                    <p>{post.author}</p>
-                </div>
-            ))}
+                    <textarea
+                        value={content}
+                        onChange={(e) => setContent(e.target.value)}
+                        placeholder="내용을 입력하세요"
+                        aria-label="게시글 내용"
+                        maxLength={5000}
+                        disabled={isBusy}
+                    />
 
-            {/* 게시글 상세 보기 */}
-            {selectedPost && (
-                <div>
-                    <h3>{selectedPost.title}</h3>
-                    <p>작성자: {selectedPost.author}</p>
-                    <p>{selectedPost.content}</p>
+                    <div className="board-actions">
 
-                    {/* UID가 일치하는 작성자에게만 표시 */}
-                    {isOwner && (
-                        <>
-                            <button
-                                onClick={handleStartEdit}
-                                disabled={isBusy}
-                            >
-                                수정
-                            </button>
-
-                            <button
-                                onClick={handleDeletePost}
-                                disabled={isBusy}
-                            >
-                                삭제
-                            </button>
-                        </>
-                    )}
-
-                    {/* 다른 사용자의 게시글에서만 쪽지 버튼 표시 */}
-                    {!isOwner && selectedPost.authorUid && (
                         <button
-                            onClick={() => onMessageAuthor(
-                                selectedPost.authorUid,
-                                selectedPost.id
-                            )}
+                            className="board-button"
+                            onClick={handleSavePost}
+                            disabled={isBusy}
                         >
-                            작성자에게 쪽지 보내기
+                            {editingPostId === null
+                                ? '게시글 등록'
+                                : '수정 저장'}
                         </button>
+
+                        {editingPostId !== null && (
+                            <button
+                                className="board-button"
+                                onClick={resetEditor}
+                                disabled={isBusy}
+                            >
+                                수정 취소
+                            </button>
+                        )}
+
+                    </div>
+                </div>
+
+                {/* 오류 표시 */}
+                {postsError && (
+                    <p className="board-error">{postsError}</p>
+                )}
+
+                {actionError && (
+                    <p className="board-error">{actionError}</p>
+                )}
+
+                {/* 게시글 목록 */}
+                <div className="board-list">
+
+                    {!postsError && posts.length === 0 && (
+                        <p className="board-empty">
+                            게시글이 없습니다.
+                        </p>
                     )}
 
-                    <button
-                        onClick={() => onSelectPost(null)}
-                        disabled={isBusy}
-                    >
-                        상세 보기 닫기
-                    </button>
+                    {posts.map((post) => (
+                        <button
+                            key={post.id}
+                            className={
+                                post.id === selectedPostId
+                                    ? 'board-post selected'
+                                    : 'board-post'
+                            }
+                            onClick={() => onSelectPost(post.id)}
+                            disabled={isBusy}
+                            aria-pressed={post.id === selectedPostId}
+                        >
+                            <strong>{post.title}</strong>
+
+                            <span className="board-meta">
+                                {post.author}
+                            </span>
+                        </button>
+                    ))}
+
                 </div>
-            )}
+
+                {/* 게시글 상세 보기 */}
+                {selectedPost && (
+                    <div className="board-detail">
+
+                        <h3>{selectedPost.title}</h3>
+
+                        <p className="board-meta">
+                            작성자: {selectedPost.author}
+                        </p>
+
+                        <p className="board-text">
+                            {selectedPost.content}
+                        </p>
+
+                        <div className="board-actions">
+
+                            {isOwner && (
+                                <>
+                                    <button
+                                        className="board-button"
+                                        onClick={handleStartEdit}
+                                        disabled={isBusy}
+                                    >
+                                        수정
+                                    </button>
+
+                                    <button
+                                        className="board-button danger"
+                                        onClick={handleDeletePost}
+                                        disabled={isBusy}
+                                    >
+                                        삭제
+                                    </button>
+                                </>
+                            )}
+
+                            {!isOwner && selectedPost.authorUid && (
+                                <button
+                                    className="board-button"
+                                    onClick={() => onMessageAuthor(
+                                        selectedPost.authorUid,
+                                        selectedPost.id
+                                    )}
+                                    disabled={isBusy}
+                                >
+                                    작성자에게 쪽지 보내기
+                                </button>
+                            )}
+
+                            <button
+                                className="board-button"
+                                onClick={() => onSelectPost(null)}
+                                disabled={isBusy}
+                            >
+                                상세 보기 닫기
+                            </button>
+
+                        </div>
+                    </div>
+                )}
+
+            </div>
         </WindowFrame>
     )
 }

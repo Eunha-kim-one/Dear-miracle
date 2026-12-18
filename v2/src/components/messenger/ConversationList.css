@@ -1,33 +1,79 @@
 .conversation-list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
 }
 
+/* 목록의 구분 제목 */
+.conversation-list h3 {
+    padding: 10px 12px;
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.55);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+/* 대화 상대 */
 .conversation-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    text-align: left;
     gap: 8px;
+
+    width: 100%;
+    padding: 12px;
+
+    border: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    background: transparent;
+
+    text-align: left;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.conversation-row:hover {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+/* 현재 선택된 대화 */
+.conversation-row[aria-pressed="true"] {
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: inset 3px 0 0 #999;
 }
 
 .conversation-info {
     display: flex;
     flex-direction: column;
+    gap: 4px;
     min-width: 0;
 }
 
+.conversation-info strong,
 .conversation-info small {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.conversation-info small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* 읽지 않은 메시지 개수 */
 .conversation-badge {
+    flex-shrink: 0;
+    min-width: 22px;
+    text-align: center;
+
     background: #d83b3b;
     color: white;
     border-radius: 999px;
     padding: 2px 6px;
-    font-size: 10px;
+    font-size: 11px;
+}
+
+.conversation-list > p {
+    padding: 12px;
+    font-size: 12px;
+    color: var(--muted);
 }

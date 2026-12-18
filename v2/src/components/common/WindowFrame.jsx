@@ -10,9 +10,10 @@ const WindowFrame = ({
     onActivate,
     position,
     setPosition,
-    titlebarRef
+    titlebarRef,
+    className = ''
 }) => {
-    
+
     // 드래그 시작 시점의 정보를 보관하는 상자
     // 화면에 표시할 정보가 아니므로 useRef 사용
     // null은 아직 기록된 시작 위치가 없다는 뜻
@@ -69,7 +70,7 @@ const WindowFrame = ({
     }
 
     return (
-        <div className="window-frame"
+        <div className={`window-frame ${className}`}
 
             // 창을 누르면 부모에게 활성화 요청
             onPointerDown={onActivate}

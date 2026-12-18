@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import './MessageInput.css'
 
 const MessageInput = ({ onSend, disabled }) => {
 
@@ -33,7 +34,10 @@ const MessageInput = ({ onSend, disabled }) => {
     }
 
     return (
-        <form onSubmit={handleSubmit}>
+        <form
+            className="message-input"
+            onSubmit={handleSubmit}
+        >
 
             <input
                 value={text}

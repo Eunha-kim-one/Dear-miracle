@@ -1,0 +1,43 @@
+.message-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+
+    background: rgba(255, 255, 255, 0.55);
+    border-top: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.message-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    background: rgba(255, 255, 255, 0.90);
+
+    font-size: 13px;
+}
+
+.message-input button {
+    flex-shrink: 0;
+    padding: 10px 12px;
+
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.22);
+    background: rgba(255, 255, 255, 0.90);
+
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.message-input button:hover:not(:disabled) {
+    background: #fff;
+}
+
+.message-input button:disabled,
+.message-input input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

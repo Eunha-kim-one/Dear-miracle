@@ -8,6 +8,8 @@ import {
     getUnreadMessages,
     getConversationLists
 } from '../../utils/messages.js'
+import './Messenger.css'
+
 
 const Messenger = ({
     onClose,
@@ -164,6 +166,7 @@ const Messenger = ({
     return (
         <WindowFrame
             title="메신저"
+            className="messenger-frame"
             onClose={onClose}
             zIndex={zIndex}
             onActivate={onActivate}
@@ -172,77 +175,105 @@ const Messenger = ({
             titlebarRef={titlebarRef}
         >
 
-            <ConversationList
-                recentConversations={recentConversations}
-                otherUsers={otherUsers}
-                selectedUserUid={selectedUserUid}
-                onSelect={onSelectConversation}
-            />
-            
-                <p>
-                    대화 상대: {
-                        selectedUser?.nickname ??
-                        selectedConversation?.nickname ??
-                        '선택되지 않음'
-                    }
-                </p>
+            <div className="messenger-ui">
 
-            {messagesError && <p>{messagesError}</p>}
+                {/* 왼쪽: 대화 목록 */}
+                <div className="messenger-conversations">
 
-            {filteredMessages.map((message) => {
-
-                // 메시지에 연결된 게시글 찾기
-                const post = message.postId
-                    ? posts.find((item) => item.id === message.postId)
-                    : null
-
-                return (
-                    <MessageBubble
-                        key={message.id}
-                        sender={message.sender}
-                        text={message.text}
-                        isMine={message.senderUid === currentUserUid}
-
-                        linkedPostTitle={
-                            message.postId
-                                ? post?.title ?? '현재 목록에 없는 게시글'
-                                : null
-                        }
-
-                        onOpenPost={
-                            post
-                                ? () => onOpenLinkedPost(post.id)
-                                : undefined
-                        }
+                    <ConversationList
+                        recentConversations={recentConversations}
+                        otherUsers={otherUsers}
+                        selectedUserUid={selectedUserUid}
+                        onSelect={onSelectConversation}
                     />
-                )
-            })}
 
-            {/* 연결된 게시글이 있을 때만 표시 */}
-            {conversationTarget?.postId && (
-                <div>
-                    <p>
-                        연결 게시글:
-                        {linkedPost?.title ?? '현재 목록에 없는 게시글'}
-                    </p>
-
-                    <button
-                        onClick={() =>
-                            onClearPostLink(conversationTarget)
-                        }
-                    >
-                        연결 취소
-                    </button>
                 </div>
-            )}
 
-            <MessageInput
-                onSend={handleSend}
-                disabled={!selectedUser}
-            />
+                {/* 오른쪽: 대화창 */}
+                <div className="messenger-chat">
 
-            {sendError && <p>{sendError}</p>}
+                    <div className="messenger-header">
+                        {selectedUser?.nickname ??
+                            selectedConversation?.nickname ??
+                            '대화를 선택하세요'}
+                    </div>
 
+                    {messagesError && (
+                        <p className="messenger-error">
+                            {messagesError}
+                        </p>
+                    )}
+
+                    <div className="messenger-chat-log">
+
+                        {filteredMessages.map((message) => {
+
+                            const post = message.postId
+                                ? posts.find((item) =>
+                                    item.id === message.postId
+                                )
+                                : null
+
+                            return (
+                                <MessageBubble
+                                    key={message.id}
+                                    sender={message.sender}
+                                    text={message.text}
+                                    isMine={
+                                        message.senderUid === currentUserUid
+                                    }
+                                    linkedPostTitle={
+                                        message.postId
+                                            ? post?.title ??
+                                            '현재 목록에 없는 게시글'
+                                            : null
+                                    }
+                                    onOpenPost={
+                                        post
+                                            ? () => onOpenLinkedPost(post.id)
+                                            : undefined
+                                    }
+                                />
+                            )
+                        })}
+
+                    </div>
+
+                    {/* 연결 게시글 표시 */}
+                    {conversationTarget?.postId && (
+                        <div className="messenger-post-link">
+
+                            <p>
+                                연결 게시글: {
+                                    linkedPost?.title ??
+                                    '현재 목록에 없는 게시글'
+                                }
+                            </p>
+
+                            <button
+                                onClick={() =>
+                                    onClearPostLink(conversationTarget)
+                                }
+                            >
+                                연결 취소
+                            </button>
+
+                        </div>
+                    )}
+
+                    <MessageInput
+                        onSend={handleSend}
+                        disabled={!selectedUser}
+                    />
+
+                    {sendError && (
+                        <p className="messenger-error">
+                            {sendError}
+                        </p>
+                    )}
+
+                </div>
+            </div>
         </WindowFrame>
     )
 }

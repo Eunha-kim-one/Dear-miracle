@@ -1,25 +1,62 @@
-/* 모든 메시지에 공통으로 적용되는 디자인 */
+/* 공통 말풍선 */
 .message-bubble {
     width: fit-content;
-    max-width: 75%;
-    padding: 8px 12px;
-    margin-bottom: 12px;
-    border-radius: 12px;
+    max-width: 78%;
+    flex-shrink: 0;
+
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
 }
 
-/* 내 메시지: 오른쪽 정렬 및 파란 배경 */
+/* 내가 보낸 메시지 */
 .message-bubble.mine {
     margin-left: auto;
-    background-color: #dce8ff;
+    background: rgba(220, 232, 255, 0.95);
+    border-bottom-right-radius: 4px;
 }
 
-/* 상대방 메시지: 왼쪽 정렬 및 회색 배경 */
+/* 상대가 보낸 메시지 */
 .message-bubble.other {
     margin-right: auto;
-    background-color: #eeeeee;
+    background: rgba(255, 255, 255, 0.85);
+    border-bottom-left-radius: 4px;
 }
 
-/* 말풍선 안에 있는 문단의 기본 여백 조절 */
+/* 발신자 이름 */
+.message-bubble strong {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* 메시지 내용 */
 .message-bubble p {
     margin: 4px 0 0;
+    white-space: pre-wrap;
+}
+
+/* 연결 게시글 버튼 */
+.linked-post-button {
+    display: block;
+    max-width: 100%;
+    margin-top: 8px;
+    padding: 6px 8px;
+
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    border-radius: 8px;
+
+    text-align: left;
+    overflow-wrap: anywhere;
+    font-size: 11px;
+}
+
+.linked-post-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }

@@ -26,6 +26,7 @@ const Messenger = ({
     onSelectConversation,
     posts,
     onClearPostLink,
+    onOpenLinkedPost
 }) => {
 
     // 부모에게 전달받은 대화 상대 UID
@@ -177,28 +178,45 @@ const Messenger = ({
                 selectedUserUid={selectedUserUid}
                 onSelect={onSelectConversation}
             />
-
-            {users.length === 0 && (
+            
                 <p>
-                    대화 상대:
-                    {selectedUser?.nickname ?? selectedConversation?.nickname}
+                    대화 상대: {
+                        selectedUser?.nickname ??
+                        selectedConversation?.nickname ??
+                        '선택되지 않음'
+                    }
                 </p>
-            )}
-
-            <p>
-                대화 상대: {selectedUser?.nickname}
-            </p>
 
             {messagesError && <p>{messagesError}</p>}
 
-            {filteredMessages.map((message) => (
-                <MessageBubble
-                    key={message.id}
-                    sender={message.sender}
-                    text={message.text}
-                    isMine={message.senderUid === currentUserUid}
-                />
-            ))}
+            {filteredMessages.map((message) => {
+
+                // 메시지에 연결된 게시글 찾기
+                const post = message.postId
+                    ? posts.find((item) => item.id === message.postId)
+                    : null
+
+                return (
+                    <MessageBubble
+                        key={message.id}
+                        sender={message.sender}
+                        text={message.text}
+                        isMine={message.senderUid === currentUserUid}
+
+                        linkedPostTitle={
+                            message.postId
+                                ? post?.title ?? '현재 목록에 없는 게시글'
+                                : null
+                        }
+
+                        onOpenPost={
+                            post
+                                ? () => onOpenLinkedPost(post.id)
+                                : undefined
+                        }
+                    />
+                )
+            })}
 
             {/* 연결된 게시글이 있을 때만 표시 */}
             {conversationTarget?.postId && (

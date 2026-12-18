@@ -52,6 +52,56 @@ function App() {
       ? conversationTarget
       : null
 
+  // 현재 선택한 게시글 정보
+  const [postTarget, setPostTarget] = useState(null)
+
+  // 현재 로그인한 계정의 게시글 선택 정보만 사용
+  const selectedPostId =
+    postTarget?.ownerUid === authUser?.uid
+      ? postTarget?.id ?? null
+      : null
+
+  // 게시글 선택 및 선택 해제
+  const handleSelectPost = (postId) => {
+    if (!authUser) return
+
+    setPostTarget(
+      postId
+        ? { ownerUid: authUser.uid, id: postId }
+        : null
+    )
+  }
+
+  // 게시판 창 열기
+  const handleOpenBoard = () => {
+    if (!openWindows.board) {
+      setPostTarget(null)
+    }
+
+    openWindow('board')
+  }
+
+  // 게시판 창 닫기
+  const handleCloseBoard = () => {
+    setPostTarget(null)
+    getWindowProps('board').onClose()
+  }
+
+  // 메신저에서 연결 게시글 열기
+  const handleOpenLinkedPost = (postId) => {
+
+    if (!authUser || !postId) return
+
+    // 현재 게시글 목록에 존재하는지 확인
+    if (!posts.some((post) => post.id === postId)) return
+
+    // 게시글 선택
+    handleSelectPost(postId)
+
+    // 게시판 창 열기
+    openWindow('board')
+  }
+
   // 대화 상대 선택
   const handleSelectConversation = (uid, postId = '') => {
 
@@ -187,7 +237,7 @@ function App() {
         <DesktopIcon
           label="게시판"
           symbol="📋"
-          onOpen={() => openWindow('board')}
+          onOpen={handleOpenBoard}
         />
       </div>
 
@@ -209,6 +259,8 @@ function App() {
             users={users}
             posts={posts}
             onClearPostLink={handleClearPostLink}
+            onOpenLinkedPost={handleOpenLinkedPost}
+            
           />
         )}
 
@@ -221,6 +273,9 @@ function App() {
             currentUser={profile.nickname}
             currentUserUid={authUser.uid}
             onMessageAuthor={handleOpenPostMessage}
+            onClose={handleCloseBoard}
+            selectedPostId={selectedPostId}
+            onSelectPost={handleSelectPost}
           />
         )}
 

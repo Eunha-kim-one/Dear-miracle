@@ -17,16 +17,15 @@ const Board = ({
     currentUser,
     currentUserUid,
     postsError,
-    onMessageAuthor
+    onMessageAuthor,
+    selectedPostId,
+    onSelectPost
 }) => {
 
     // 게시글 작성 및 수정 상태
     const [title, setTitle] = useState('')
     const [content, setContent] = useState('')
     const [editingPostId, setEditingPostId] = useState(null)
-
-    // 선택된 게시글
-    const [selectedPostId, setSelectedPostId] = useState(null)
 
     // 데이터베이스 작업 상태 및 오류
     const [isBusy, setIsBusy] = useState(false)
@@ -112,7 +111,7 @@ const Board = ({
                 resetEditor()
             }
 
-            setSelectedPostId(null)
+            onSelectPost(null)
 
         } catch (error) {
 
@@ -193,7 +192,7 @@ const Board = ({
             {posts.map((post) => (
                 <div key={post.id}>
                     <button
-                        onClick={() => setSelectedPostId(post.id)}
+                        onClick={() => onSelectPost(post.id)}
                         disabled={isBusy}
                     >
                         {post.title}
@@ -228,7 +227,7 @@ const Board = ({
                             </button>
                         </>
                     )}
-                    
+
                     {/* 다른 사용자의 게시글에서만 쪽지 버튼 표시 */}
                     {!isOwner && selectedPost.authorUid && (
                         <button
@@ -242,7 +241,7 @@ const Board = ({
                     )}
 
                     <button
-                        onClick={() => setSelectedPostId(null)}
+                        onClick={() => onSelectPost(null)}
                         disabled={isBusy}
                     >
                         상세 보기 닫기

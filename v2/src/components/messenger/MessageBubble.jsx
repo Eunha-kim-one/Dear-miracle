@@ -1,14 +1,28 @@
-import React from 'react'
 import './MessageBubble.css'
 
-// 부모 컴포넌트에서 발신자와 메시지 내용을 Props로 전달받음
-const MessageBubble = ({ sender, text, isMine }) => {
+const MessageBubble = ({
+    sender,
+    text,
+    isMine,
+    linkedPostTitle,
+    onOpenPost
+}) => {
     return (
-        // isMine이 true이면 mine 클래스 적용
-        // false이면 other 클래스 적용
         <div className={isMine ? 'message-bubble mine' : 'message-bubble other'}>
             <strong>{sender}</strong>
             <p>{text}</p>
+
+            {/* 연결된 게시글이 있는 메시지에만 표시 */}
+            {linkedPostTitle && (
+                <button
+                    type="button"
+                    className="linked-post-button"
+                    onClick={onOpenPost}
+                    disabled={!onOpenPost}
+                >
+                    📋 연결 게시글: {linkedPostTitle}
+                </button>
+            )}
         </div>
     )
 }

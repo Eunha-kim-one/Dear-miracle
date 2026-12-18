@@ -1,0 +1,33 @@
+.conversation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.conversation-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    gap: 8px;
+}
+
+.conversation-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.conversation-info small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conversation-badge {
+    background: #d83b3b;
+    color: white;
+    border-radius: 999px;
+    padding: 2px 6px;
+    font-size: 10px;
+}

@@ -1,10 +1,13 @@
 import WindowFrame from '../common/WindowFrame.jsx'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import MessageBubble from './MessageBubble.jsx'
 import ConversationList from './ConversationList.jsx'
 import MessageInput from './MessageInput.jsx'
 import { sendMessage, markMessagesRead } from '../../services/messages.js'
-import { getUnreadMessages } from '../../utils/messages.js'
+import {
+    getUnreadMessages,
+    getConversationLists
+} from '../../utils/messages.js'
 
 const Messenger = ({
     onClose,
@@ -18,11 +21,13 @@ const Messenger = ({
     onActivate,
     position,
     setPosition,
-    titlebarRef
+    titlebarRef,
+    conversationTarget,
+    onSelectConversation
 }) => {
 
-    // 선택한 대화 상대의 UID 저장
-    const [selectedUserUid, setSelectedUserUid] = useState(null)
+    // 부모에게 전달받은 대화 상대 UID
+    const selectedUserUid = conversationTarget?.uid ?? null
 
     // 메시지 전송 오류 관리
     const [sendError, setSendError] = useState('')
@@ -30,6 +35,25 @@ const Messenger = ({
     // 선택한 UID와 일치하는 사용자 정보 찾기
     const selectedUser = users.find(
         (user) => user.uid === selectedUserUid
+    )
+
+    // 최근 대화 및 다른 사용자 목록 계산
+    const {
+        recentConversations,
+        otherUsers
+    } = useMemo(() =>
+        getConversationLists(
+            messages,
+            users,
+            currentUserUid
+        ),
+        [messages, users, currentUserUid]
+    )
+
+    // 사용자 목록에 없는 기존 대화 상대 정보
+    const selectedConversation = recentConversations.find(
+        (conversation) =>
+            conversation.uid === selectedUserUid
     )
 
     // 선택한 상대와 주고받은 메시지만 추출
@@ -135,12 +159,17 @@ const Messenger = ({
         >
 
             <ConversationList
-                users={users}
-                onSelect={setSelectedUserUid}
+                recentConversations={recentConversations}
+                otherUsers={otherUsers}
+                selectedUserUid={selectedUserUid}
+                onSelect={onSelectConversation}
             />
 
             {users.length === 0 && (
-                <p>등록된 대화 상대가 없습니다.</p>
+                <p>
+                    대화 상대:
+                    {selectedUser?.nickname ?? selectedConversation?.nickname}
+                </p>
             )}
 
             <p>

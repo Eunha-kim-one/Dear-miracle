@@ -1,17 +1,72 @@
-import React from 'react'
+import './ConversationList.css'
 
-// 사용자 목록과 선택할 때 실행할 함수를 받음
-const ConversationList = ({ users, onSelect }) => {
+const ConversationList = ({
+    recentConversations,
+    otherUsers,
+    selectedUserUid,
+    onSelect
+}) => {
+
     return (
-        <div>
-            {users.map((user) => (
+        <div className="conversation-list">
+
+            <h3>최근 대화</h3>
+
+            {recentConversations.map((conversation) => (
                 <button
-                    key={user.uid}
-                    onClick={() => onSelect(user.uid)}
+                    key={conversation.uid}
+                    className="conversation-row"
+                    aria-pressed={
+                        selectedUserUid === conversation.uid
+                    }
+                    onClick={() => onSelect(conversation.uid)}
                 >
-                    {user.nickname}
+                    <div className="conversation-info">
+
+                        <strong>{conversation.nickname}</strong>
+
+                        <small>
+                            {conversation.lastMessageIsMine && '나: '}
+                            {conversation.lastMessage}
+                        </small>
+
+                    </div>
+
+                    {conversation.unreadCount > 0 && (
+                        <span className="conversation-badge">
+                            {conversation.unreadCount > 99
+                                ? '99+'
+                                : conversation.unreadCount}
+                        </span>
+                    )}
+
                 </button>
             ))}
+
+            {otherUsers.length > 0 && (
+                <>
+                    <h3>다른 사용자</h3>
+
+                    {otherUsers.map((user) => (
+                        <button
+                            key={user.uid}
+                            className="conversation-row"
+                            aria-pressed={
+                                selectedUserUid === user.uid
+                            }
+                            onClick={() => onSelect(user.uid)}
+                        >
+                            {user.nickname}
+                        </button>
+                    ))}
+                </>
+            )}
+
+            {recentConversations.length === 0 &&
+                otherUsers.length === 0 && (
+                    <p>등록된 대화 상대가 없습니다.</p>
+                )}
+
         </div>
     )
 }

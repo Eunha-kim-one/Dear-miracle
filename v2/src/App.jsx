@@ -5,6 +5,7 @@ import DesktopIcon from './components/desktop/DesktopIcon.jsx'
 import { useWindows } from './hooks/useWindows.js'
 import { useDesktopData } from './hooks/useDesktopData.js'
 import { useAuthProfile } from './hooks/useAuthProfile.js'
+import { useState } from 'react'
 import './App.css'
 
 function App() {
@@ -41,6 +42,47 @@ function App() {
     messagesError,
     unreadCount
   } = useDesktopData(authUser?.uid, Boolean(profile))
+
+  // 현재 선택한 대화 상대 및 연결 게시글
+  const [conversationTarget, setConversationTarget] = useState(null)
+
+  // 현재 로그인한 계정의 선택 정보만 사용
+  const selectedConversation =
+    conversationTarget?.ownerUid === authUser?.uid
+      ? conversationTarget
+      : null
+
+  // 대화 상대 선택
+  const handleSelectConversation = (uid, postId = '') => {
+
+    if (!authUser || !uid) return
+
+    setConversationTarget({
+      ownerUid: authUser.uid,
+      uid: uid,
+      postId: postId
+    })
+  }
+
+  // 메신저 열기
+  const handleOpenMessenger = () => {
+
+    // 닫혀 있던 창을 새로 열면 대화 선택 초기화
+    if (!openWindows.messenger) {
+      setConversationTarget(null)
+    }
+
+    openWindow('messenger')
+  }
+
+  // 메신저 닫기
+  const handleCloseMessenger = () => {
+
+    setConversationTarget(null)
+
+    getWindowProps('messenger').onClose()
+  }
+
 
   // Firebase가 로그인 상태를 확인하는 동안
   if (!authReady) {
@@ -111,7 +153,7 @@ function App() {
           label="메신저"
           symbol="✉️"
           badgeCount={unreadCount}
-          onOpen={() => openWindow('messenger')}
+          onOpen={handleOpenMessenger}
         />
 
         <DesktopIcon
@@ -127,6 +169,10 @@ function App() {
         {openWindows.messenger && (
           <Messenger
             {...getWindowProps('messenger')}
+
+            onClose={handleCloseMessenger}
+            conversationTarget={selectedConversation}
+            onSelectConversation={handleSelectConversation}
 
             messages={messages}
             messagesError={messagesError}

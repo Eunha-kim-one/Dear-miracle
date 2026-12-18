@@ -25,6 +25,9 @@ const WindowFrame = ({
     // 제목 표시줄을 누른 순간의 포인터 및 창 위치를 기록
     const handlePointerDown = (e) => {
 
+        // 모바일에서는 창 위치를 고정
+        if (window.matchMedia('(max-width: 768px)').matches) return
+
         // 닫기 버튼을 눌렀을 때는 드래그를 시작하지 않음
         if (e.target.closest('button')) {
             return

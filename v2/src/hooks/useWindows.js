@@ -63,6 +63,16 @@ export const useWindows = (resetKey) => {
             ...previous,
             [name]: false
         }))
+
+        // 닫힌 창이 활성 창이었다면 남아 있는 창을 활성화
+        setActiveWindow((previous) => {
+
+            if (previous !== name) return previous
+
+            return Object.keys(openWindows).find(
+                (key) => key !== name && openWindows[key]
+            ) ?? null
+        })
     }
 
     // 로그인 계정이 변경되면 창 초기화

@@ -32,3 +32,44 @@ body {
     pointer-events: none;
     z-index: 2;
 }
+
+/* 모바일 바탕화면 */
+@media (max-width: 768px) {
+
+    .desktop-icons {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 4px;
+        align-items: center;
+    }
+
+    .desktop-icons .desktop-icon {
+        width: 100%;
+        height: 68px;
+        padding: 4px;
+        font-size: 11px;
+    }
+
+    .desktop-icons .icon-symbol {
+        font-size: 28px;
+    }
+
+    .desktop-icons .desktop-icon img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .desktop-icons > button:not(.desktop-icon) {
+        padding: 6px 2px;
+        font-size: 11px;
+    }
+
+    /* 상단 아이콘 영역을 제외한 화면에 창 배치 */
+    .desktop-windows {
+        inset: 88px 10px 10px;
+    }
+}

@@ -89,11 +89,18 @@
     font-size: 12px;
 }
 
-/* 좁은 화면에서는 임시로 세로 배치 */
-@media (max-width: 760px) {
+@media (max-width: 768px) {
+
+    .window-frame.messenger-frame {
+        width: 100%;
+        max-width: 100%;
+    }
+
     .messenger-ui {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: 140px minmax(0, 1fr);
-        height: 65vh;
+        grid-template-rows: minmax(80px, 28%) minmax(0, 1fr);
+
+        height: 100%;
+        min-height: 0;
     }
 }

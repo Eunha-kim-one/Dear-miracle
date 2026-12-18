@@ -47,6 +47,16 @@ const makeMessage = (overrides = {}) => ({
     ...overrides
 })
 
+const makePost = (overrides = {}) => ({
+    title: '새 게시글',
+    content: '테스트 내용',
+    author: '유저A',
+    authorUid: 'userA',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    ...overrides
+})
+
 // 각 테스트 시작 전 가짜 데이터 준비
 beforeEach(async () => {
 
@@ -294,6 +304,181 @@ test('존재하는 게시글의 연결 메시지 전송 허용', async () => {
         )
     )
 })
+
+test('정상 게시글 작성 허용', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userA')
+        .firestore()
+
+    await assertSucceeds(
+        setDoc(doc(db, 'posts', 'post2'), makePost())
+    )
+})
+
+const invalidPosts = [
+    {
+        name: '작성자 UID 위조',
+        data: { authorUid: 'userB' }
+    },
+    {
+        name: '작성자 닉네임 위조',
+        data: { author: '유저B' }
+    },
+    {
+        name: '허용되지 않은 필드',
+        data: { admin: true }
+    },
+    {
+        name: '100자 초과 제목',
+        data: { title: 'a'.repeat(101) }
+    }
+]
+
+for (const { name, data } of invalidPosts) {
+
+    test(`잘못된 게시글 작성 차단 - ${name}`, async () => {
+
+        const db = testEnv
+            .authenticatedContext('userA')
+            .firestore()
+
+        await assertFails(
+            setDoc(
+                doc(db, 'posts', 'post2'),
+                makePost(data)
+            )
+        )
+    })
+}
+
+test('게시글 작성자 UID 변경 차단', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userA')
+        .firestore()
+
+    await assertFails(
+        updateDoc(doc(db, 'posts', 'post1'), {
+            authorUid: 'userB',
+            updatedAt: serverTimestamp()
+        })
+    )
+})
+
+test('프로필 미등록 사용자의 게시글 조회 차단', async () => {
+
+    const db = testEnv
+        .authenticatedContext('noProfile')
+        .firestore()
+
+    await assertFails(
+        getDoc(doc(db, 'posts', 'post1'))
+    )
+})
+
+const invalidPostIds = [
+    { name: '공백', value: ' ' },
+    { name: '슬래시 포함', value: 'post1/x' },
+    { name: '129자 초과 경계', value: 'a'.repeat(129) },
+    { name: '숫자', value: 123 }
+]
+
+for (const { name, value } of invalidPostIds) {
+
+    test(`잘못된 연결 게시글 ID 차단 - ${name}`, async () => {
+
+        const db = testEnv
+            .authenticatedContext('userA')
+            .firestore()
+
+        await assertFails(
+            setDoc(
+                doc(db, 'messages', 'message2'),
+                makeMessage({ postId: value })
+            )
+        )
+    })
+}
+
+test('본인 프로필 등록 허용', async () => {
+
+    const db = testEnv
+        .authenticatedContext('newUser')
+        .firestore()
+
+    await assertSucceeds(
+        setDoc(doc(db, 'users', 'newUser'), {
+            nickname: '새로운 유저'
+        })
+    )
+})
+
+test('본인 프로필 수정 허용', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userA')
+        .firestore()
+
+    await assertSucceeds(
+        updateDoc(doc(db, 'users', 'userA'), {
+            nickname: '새 닉네임'
+        })
+    )
+})
+
+test('타인 프로필 수정 차단', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userB')
+        .firestore()
+
+    await assertFails(
+        updateDoc(doc(db, 'users', 'userA'), {
+            nickname: '변조한 이름'
+        })
+    )
+})
+
+test('비로그인 사용자의 프로필 조회 차단', async () => {
+
+    const db = testEnv
+        .unauthenticatedContext()
+        .firestore()
+
+    await assertFails(
+        getDoc(doc(db, 'users', 'userA'))
+    )
+})
+
+const invalidProfiles = [
+    {
+        name: '빈 닉네임',
+        data: { nickname: '' }
+    },
+    {
+        name: '30자 초과 닉네임',
+        data: { nickname: 'a'.repeat(31) }
+    },
+    {
+        name: '관리자 필드 삽입',
+        data: { nickname: '유저A', admin: true }
+    }
+]
+
+for (const { name, data } of invalidProfiles) {
+
+    test(`잘못된 프로필 등록 차단 - ${name}`, async () => {
+
+        const db = testEnv
+            .authenticatedContext('newUser')
+            .firestore()
+
+        await assertFails(
+            setDoc(doc(db, 'users', 'newUser'), data)
+        )
+    })
+}
 
 // 모든 테스트 종료 후 연결 정리
 after(async () => {

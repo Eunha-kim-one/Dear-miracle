@@ -65,6 +65,20 @@ service cloud.firestore {
     }
         match /messages/{messageId} {
 
+         // 연결 게시글이 유효한지 확인
+        function validPostLink() {
+          let postId = request.resource.data.postId;
+
+          return postId is string
+            && (
+              postId == ''
+              || (
+                postId.matches('[a-zA-Z0-9_-]{1,128}')
+                && exists(/databases/$(database)/documents/posts/$(postId))
+              )
+            );
+        } 
+
       // 메시지를 보낸 사람과 받은 사람만 조회 가능
       allow read: if request.auth != null
         && (
@@ -88,7 +102,7 @@ service cloud.firestore {
         && request.resource.data.body is string
         && request.resource.data.body.size() >= 1
         && request.resource.data.body.size() <= 5000
-        && request.resource.data.postId is string
+        && validPostLink()
         && request.resource.data.read == false
         && request.resource.data.createdAt == request.time;
 

@@ -1,0 +1,301 @@
+import { test, before, beforeEach, after } from 'node:test'
+import { readFileSync } from 'node:fs'
+
+import {
+    initializeTestEnvironment,
+    assertSucceeds,
+    assertFails
+} from '@firebase/rules-unit-testing'
+
+import {
+    doc,
+    setDoc,
+    getDoc,
+    updateDoc,
+    deleteDoc,
+    serverTimestamp
+} from 'firebase/firestore'
+
+let testEnv
+
+// 전체 테스트 시작 전 환경 설정
+before(async () => {
+    testEnv = await initializeTestEnvironment({
+        projectId: 'demo-dear-miracle',
+
+        firestore: {
+            host: '127.0.0.1',
+            port: 8080,
+            rules: readFileSync(
+                new URL('../firestore.rules', import.meta.url),
+                'utf8'
+            )
+        }
+    })
+})
+
+// 테스트용 메시지 객체 생성
+const makeMessage = (overrides = {}) => ({
+    fromUid: 'userA',
+    toUid: 'userB',
+    from: '유저A',
+    to: '유저B',
+    body: '새로운 테스트 메시지',
+    postId: '',
+    read: false,
+    createdAt: serverTimestamp(),
+    ...overrides
+})
+
+// 각 테스트 시작 전 가짜 데이터 준비
+beforeEach(async () => {
+
+    // 이전 테스트 데이터 삭제
+    await testEnv.clearFirestore()
+
+    // 테스트 데이터 등록 시에만 보안 규칙 우회
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+
+        const db = context.firestore()
+
+        // 가짜 사용자 등록
+        await setDoc(doc(db, 'users', 'userA'), {
+            nickname: '유저A'
+        })
+
+        await setDoc(doc(db, 'users', 'userB'), {
+            nickname: '유저B'
+        })
+
+        await setDoc(doc(db, 'users', 'userC'), {
+            nickname: '유저C'
+        })
+
+        // 유저A의 게시글 등록
+        await setDoc(doc(db, 'posts', 'post1'), {
+            title: '테스트 게시글',
+            content: '테스트 내용',
+            author: '유저A',
+            authorUid: 'userA',
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+        })
+
+        // 유저A가 유저B에게 보낸 메시지
+        await setDoc(doc(db, 'messages', 'message1'), {
+            fromUid: 'userA',
+            toUid: 'userB',
+            from: '유저A',
+            to: '유저B',
+            body: '테스트 메시지',
+            postId: '',
+            read: false,
+            createdAt: serverTimestamp()
+        })
+    })
+})
+
+// 테스트 1: 작성자는 자신의 글을 수정할 수 있다
+test('작성자 본인의 게시글 수정 허용', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userA')
+        .firestore()
+
+    await assertSucceeds(
+        updateDoc(doc(db, 'posts', 'post1'), {
+            title: '수정한 제목',
+            updatedAt: serverTimestamp()
+        })
+    )
+})
+
+// 테스트 2: 다른 사용자의 게시글은 수정할 수 없다
+test('타인의 게시글 수정 차단', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userB')
+        .firestore()
+
+    await assertFails(
+        updateDoc(doc(db, 'posts', 'post1'), {
+            title: '허가받지 않은 수정',
+            updatedAt: serverTimestamp()
+        })
+    )
+})
+
+// 테스트 3: 비로그인 사용자는 게시글을 읽을 수 없다
+test('비로그인 사용자의 게시글 조회 차단', async () => {
+
+    const db = testEnv
+        .unauthenticatedContext()
+        .firestore()
+
+    await assertFails(
+        getDoc(doc(db, 'posts', 'post1'))
+    )
+})
+
+test('발신자의 메시지 조회 허용', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userA')
+        .firestore()
+
+    await assertSucceeds(
+        getDoc(doc(db, 'messages', 'message1'))
+    )
+})
+
+test('수신자의 메시지 조회 허용', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userB')
+        .firestore()
+
+    await assertSucceeds(
+        getDoc(doc(db, 'messages', 'message1'))
+    )
+})
+
+test('제삼자의 개인 메시지 조회 차단', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userC')
+        .firestore()
+
+    await assertFails(
+        getDoc(doc(db, 'messages', 'message1'))
+    )
+})
+
+test('수신자의 읽음 처리 허용', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userB')
+        .firestore()
+
+    await assertSucceeds(
+        updateDoc(doc(db, 'messages', 'message1'), {
+            read: true
+        })
+    )
+})
+
+test('발신자의 임의 읽음 처리 차단', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userA')
+        .firestore()
+
+    await assertFails(
+        updateDoc(doc(db, 'messages', 'message1'), {
+            read: true
+        })
+    )
+})
+
+// 정상적인 메시지 생성
+test('정상 메시지 전송 허용', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userA')
+        .firestore()
+
+    await assertSucceeds(
+        setDoc(doc(db, 'messages', 'message2'), makeMessage())
+    )
+})
+
+// 유저C가 유저A인 척 메시지를 전송
+test('발신자 UID 위조 차단', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userC')
+        .firestore()
+
+    await assertFails(
+        setDoc(doc(db, 'messages', 'message2'), makeMessage())
+    )
+})
+
+// 수신자가 읽음 처리와 함께 본문을 수정
+test('수신자의 메시지 본문 변조 차단', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userB')
+        .firestore()
+
+    await assertFails(
+        updateDoc(doc(db, 'messages', 'message1'), {
+            read: true,
+            body: '변조한 메시지'
+        })
+    )
+})
+
+// 작성자는 자신의 게시글 삭제 가능
+test('본인 게시글 삭제 허용', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userA')
+        .firestore()
+
+    await assertSucceeds(
+        deleteDoc(doc(db, 'posts', 'post1'))
+    )
+})
+
+// 다른 사용자는 작성자의 게시글 삭제 불가능
+test('타인의 게시글 삭제 차단', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userB')
+        .firestore()
+
+    await assertFails(
+        deleteDoc(doc(db, 'posts', 'post1'))
+    )
+})
+
+test('존재하지 않는 연결 게시글 ID 차단', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userA')
+        .firestore()
+
+    await assertFails(
+        setDoc(
+            doc(db, 'messages', 'message2'),
+            makeMessage({
+                postId: 'nonexistent-post'
+            })
+        )
+    )
+})
+
+test('존재하는 게시글의 연결 메시지 전송 허용', async () => {
+
+    const db = testEnv
+        .authenticatedContext('userB')
+        .firestore()
+
+    await assertSucceeds(
+        setDoc(
+            doc(db, 'messages', 'message2'),
+            makeMessage({
+                fromUid: 'userB',
+                toUid: 'userA',
+                from: '유저B',
+                to: '유저A',
+                postId: 'post1'
+            })
+        )
+    )
+})
+
+// 모든 테스트 종료 후 연결 정리
+after(async () => {
+    await testEnv?.cleanup()
+})

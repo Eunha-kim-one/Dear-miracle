@@ -1,9 +1,13 @@
 
+// 컴포넌트 구간
 import Messenger from './components/messenger/Messenger.jsx'
 import Board from './components/board/Board.jsx'
 import DesktopIcon from './components/desktop/DesktopIcon.jsx'
 import Memo from './components/memo/Memo.jsx'
 import DesktopEffects from './components/desktop/DesktopEffects.jsx'
+import AuthPanel from './components/auth/AuthPanel.jsx'
+
+// 훅 구간
 import { useWindows } from './hooks/useWindows.js'
 import { useDesktopData } from './hooks/useDesktopData.js'
 import { useAuthProfile } from './hooks/useAuthProfile.js'
@@ -171,48 +175,58 @@ function App() {
   }
 
 
-  // Firebase가 로그인 상태를 확인하는 동안
+    // Firebase가 로그인 상태를 확인하는 동안
   if (!authReady) {
-    return <p>사용자 확인 중...</p>
+    return (
+      <AuthPanel title="사용자 확인 중...">
+        <p>잠시만 기다려 주세요.</p>
+      </AuthPanel>
+    )
   }
 
-  // 로그인하지 않은 사용자에게는 로그인 화면만 표시
+  // 로그인하지 않은 사용자
   if (!authUser) {
     return (
-      <div>
-        <h1>Dear Miracle</h1>
+      <AuthPanel title="로그인">
         <button onClick={handleLogin}>
           Google 로그인
         </button>
-      </div>
+      </AuthPanel>
     )
   }
 
-  // 사용자 정보 조회 중
+  // 프로필 조회 중
   if (!profileReady) {
-    return <p>프로필 확인 중...</p>
+    return (
+      <AuthPanel title="프로필 확인 중...">
+        <p>잠시만 기다려 주세요.</p>
+      </AuthPanel>
+    )
   }
 
-  // 조회 실패
+  // 프로필 조회 실패
   if (profileError) {
     return (
-      <div>
-        <p>{profileError}</p>
-        <button onClick={handleLogout}>로그아웃</button>
-      </div>
+      <AuthPanel title="프로필 조회 실패">
+        <p className="auth-error">{profileError}</p>
+
+        <button onClick={handleLogout}>
+          로그아웃
+        </button>
+      </AuthPanel>
     )
   }
 
-  // 닉네임을 아직 등록하지 않은 사용자
+  // 닉네임을 등록하지 않은 사용자
   if (!profile) {
     return (
-      <div>
-        <h2>닉네임 등록</h2>
+      <AuthPanel title="닉네임 등록">
 
         <input
           value={nickname}
           onChange={(e) => setNickname(e.target.value)}
           placeholder="사용할 닉네임"
+          aria-label="닉네임"
           maxLength={30}
         />
 
@@ -220,17 +234,24 @@ function App() {
           등록
         </button>
 
-        <p>{nicknameError}</p>
+        {nicknameError && (
+          <p className="auth-error">
+            {nicknameError}
+          </p>
+        )}
 
-        <button onClick={handleLogout}>로그아웃</button>
-      </div>
+        <button onClick={handleLogout}>
+          로그아웃
+        </button>
+
+      </AuthPanel>
     )
   }
 
   return (
     <>
       <DesktopEffects />
-      
+
       {/* 바탕화면 아이콘 영역 */}
       <div className="desktop-icons">
 

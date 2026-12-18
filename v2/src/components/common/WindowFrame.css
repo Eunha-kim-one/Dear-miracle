@@ -100,3 +100,11 @@
     padding: 8px;
     color: var(--text);
 }
+
+.window-frame .title-btns .btn {
+    background-image: url('../../assets/icons/close.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px 12px;
+    font-size: 0;
+}

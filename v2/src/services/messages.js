@@ -21,7 +21,7 @@ export const sendMessage = async ({
     sender,
     receiver,
     text,
-    postId = ' '
+    postId = ''
 }) => {
 
     await addDoc(messagesRef, {

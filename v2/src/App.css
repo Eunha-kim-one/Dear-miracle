@@ -1,6 +1,6 @@
 /* 기존 디어미라클의 바탕화면 이미지 재사용 */
 body {
-    background-image: url('./assets/wallpaper.png');
+    background-image: url('./assets/wallpaper.webp');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

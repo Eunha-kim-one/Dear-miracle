@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 
-import defaultWallpaper from '../assets/wallpaper.png'
-import bg1 from '../assets/wallpapers/bg(1).png'
+import defaultWallpaper from '../assets/wallpaper.webp'
+import bg1 from '../assets/wallpapers/bg(1).webp'
 import bg2 from '../assets/wallpapers/bg.jpg'
 import img01 from '../assets/wallpapers/img01.jpg'
 import img02 from '../assets/wallpapers/img02.jpg'

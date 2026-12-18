@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react'
 import { createStickers } from '../../utils/stickers.js'
 
-import camera from '../../assets/stickers/camera.png'
-import flower from '../../assets/stickers/flower-dot.png'
-import headphone from '../../assets/stickers/headphone.png'
-import videoTape from '../../assets/stickers/video-tape.png'
-import wings from '../../assets/stickers/wings.png'
-import radio from '../../assets/stickers/radio.png'
-import rainbow from '../../assets/stickers/rainbow.png'
+import camera from '../../assets/stickers/camera.webp'
+import flower from '../../assets/stickers/flower-dot.webp'
+import headphone from '../../assets/stickers/headphone.webp'
+import videoTape from '../../assets/stickers/video-tape.webp'
+import wings from '../../assets/stickers/wings.webp'
+import radio from '../../assets/stickers/radio.webp'
+import rainbow from '../../assets/stickers/rainbow.webp'
 
 import './DesktopEffects.css'
 

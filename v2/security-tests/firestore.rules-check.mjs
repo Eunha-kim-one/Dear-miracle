@@ -13,7 +13,11 @@ import {
     getDoc,
     updateDoc,
     deleteDoc,
-    serverTimestamp
+    serverTimestamp,
+    collection,
+    getDocs,
+    query,
+    where
 } from 'firebase/firestore'
 
 let testEnv
@@ -483,4 +487,226 @@ for (const { name, data } of invalidProfiles) {
 // 모든 테스트 종료 후 연결 정리
 after(async () => {
     await testEnv?.cleanup()
+})
+
+// ========================================
+// 푸시 알림 기기 등록 보안 테스트
+// ========================================
+
+// 실제 FID가 아닌 가짜 테스트용 식별자
+const testFid = 'c' + 'a'.repeat(21)
+const secondFid = 'd' + 'b'.repeat(21)
+
+// 테스트용 등록 정보 생성
+const makePushDevice = (overrides = {}) => ({
+    ownerUid: 'userA',
+    updatedAt: serverTimestamp(),
+    ...overrides
+})
+
+// 테스트용 등록 문서 미리 생성
+const seedPushDevice = async (ownerUid = 'userA') => {
+
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+
+        await setDoc(
+            doc(context.firestore(), 'pushDevices', testFid),
+            makePushDevice({ ownerUid })
+        )
+    })
+}
+
+test('본인은 여러 기기를 등록할 수 있다', async () => {
+
+    const db = testEnv.authenticatedContext('userA').firestore()
+
+    await assertSucceeds(
+        setDoc(doc(db, 'pushDevices', testFid), makePushDevice())
+    )
+
+    await assertSucceeds(
+        setDoc(doc(db, 'pushDevices', secondFid), makePushDevice())
+    )
+})
+
+test('로그인하지 않은 사용자는 기기를 등록할 수 없다', async () => {
+
+    const db = testEnv.unauthenticatedContext().firestore()
+
+    await assertFails(
+        setDoc(doc(db, 'pushDevices', testFid), makePushDevice())
+    )
+})
+
+test('프로필 없는 사용자는 기기를 등록할 수 없다', async () => {
+
+    const db = testEnv.authenticatedContext('unknownUser').firestore()
+
+    await assertFails(
+        setDoc(
+            doc(db, 'pushDevices', testFid),
+            makePushDevice({ ownerUid: 'unknownUser' })
+        )
+    )
+})
+
+test('다른 사용자의 UID로 기기를 등록할 수 없다', async () => {
+
+    const db = testEnv.authenticatedContext('userB').firestore()
+
+    await assertFails(
+        setDoc(doc(db, 'pushDevices', testFid), makePushDevice())
+    )
+})
+
+test('허용하지 않은 필드를 저장할 수 없다', async () => {
+
+    const db = testEnv.authenticatedContext('userA').firestore()
+
+    await assertFails(
+        setDoc(
+            doc(db, 'pushDevices', testFid),
+            makePushDevice({ admin: true })
+        )
+    )
+})
+
+test('잘못된 형식의 기기 식별자는 등록할 수 없다', async () => {
+
+    const db = testEnv.authenticatedContext('userA').firestore()
+
+    await assertFails(
+        setDoc(
+            doc(db, 'pushDevices', 'invalid fid!'),
+            makePushDevice()
+        )
+    )
+})
+
+test('임의로 지정한 갱신 시각은 허용하지 않는다', async () => {
+
+    const db = testEnv.authenticatedContext('userA').firestore()
+
+    await assertFails(
+        setDoc(
+            doc(db, 'pushDevices', testFid),
+            makePushDevice({ updatedAt: new Date(0) })
+        )
+    )
+})
+
+test('본인의 기기 등록 정보를 조회할 수 있다', async () => {
+
+    await seedPushDevice()
+
+    const db = testEnv.authenticatedContext('userA').firestore()
+
+    await assertSucceeds(
+        getDoc(doc(db, 'pushDevices', testFid))
+    )
+})
+
+test('다른 사용자의 기기 등록 정보를 조회할 수 없다', async () => {
+
+    await seedPushDevice()
+
+    const db = testEnv.authenticatedContext('userB').firestore()
+
+    await assertFails(
+        getDoc(doc(db, 'pushDevices', testFid))
+    )
+})
+
+test('기기 등록 목록을 클라이언트에서 조회할 수 없다', async () => {
+
+    await seedPushDevice()
+
+    const db = testEnv.authenticatedContext('userA').firestore()
+
+    await assertFails(
+        getDocs(collection(db, 'pushDevices'))
+    )
+
+    await assertFails(
+        getDocs(
+            query(
+                collection(db, 'pushDevices'),
+                where('ownerUid', '==', 'userA')
+            )
+        )
+    )
+})
+
+test('본인의 기기 등록 시각을 갱신할 수 있다', async () => {
+
+    await seedPushDevice()
+
+    const db = testEnv.authenticatedContext('userA').firestore()
+
+    await assertSucceeds(
+        updateDoc(doc(db, 'pushDevices', testFid), {
+            updatedAt: serverTimestamp()
+        })
+    )
+})
+
+test('기기 등록의 소유자를 변경할 수 없다', async () => {
+
+    await seedPushDevice()
+
+    const db = testEnv.authenticatedContext('userA').firestore()
+
+    await assertFails(
+        updateDoc(doc(db, 'pushDevices', testFid), {
+            ownerUid: 'userB',
+            updatedAt: serverTimestamp()
+        })
+    )
+})
+
+test('다른 사용자가 등록한 기기를 덮어쓸 수 없다', async () => {
+
+    await seedPushDevice()
+
+    const db = testEnv.authenticatedContext('userB').firestore()
+
+    await assertFails(
+        setDoc(
+            doc(db, 'pushDevices', testFid),
+            makePushDevice({ ownerUid: 'userB' })
+        )
+    )
+})
+
+test('본인의 기기 등록을 삭제할 수 있다', async () => {
+
+    await seedPushDevice()
+
+    const db = testEnv.authenticatedContext('userA').firestore()
+
+    await assertSucceeds(
+        deleteDoc(doc(db, 'pushDevices', testFid))
+    )
+})
+
+test('다른 사용자의 기기 등록을 삭제할 수 없다', async () => {
+
+    await seedPushDevice()
+
+    const db = testEnv.authenticatedContext('userB').firestore()
+
+    await assertFails(
+        deleteDoc(doc(db, 'pushDevices', testFid))
+    )
+})
+
+test('프로필이 없어도 본인의 기존 기기 등록은 삭제할 수 있다', async () => {
+
+    await seedPushDevice('unknownUser')
+
+    const db = testEnv.authenticatedContext('unknownUser').firestore()
+
+    await assertSucceeds(
+        deleteDoc(doc(db, 'pushDevices', testFid))
+    )
 })

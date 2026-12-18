@@ -38,14 +38,9 @@ function App() {
     posts,
     messages,
     postsError,
-    messagesError
+    messagesError,
+    unreadCount
   } = useDesktopData(authUser?.uid, Boolean(profile))
-
-  // 내가 받은 메시지 중 아직 읽지 않은 메시지 개수
-  const unreadCount = messages.filter((message) =>
-    message.receiverUid === authUser?.uid &&
-    message.read === false
-  ).length
 
   // Firebase가 로그인 상태를 확인하는 동안
   if (!authReady) {

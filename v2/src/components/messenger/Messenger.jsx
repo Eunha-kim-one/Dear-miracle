@@ -4,6 +4,7 @@ import MessageBubble from './MessageBubble.jsx'
 import ConversationList from './ConversationList.jsx'
 import MessageInput from './MessageInput.jsx'
 import { sendMessage, markMessagesRead } from '../../services/messages.js'
+import { getUnreadMessages } from '../../utils/messages.js'
 
 const Messenger = ({
     onClose,
@@ -13,6 +14,7 @@ const Messenger = ({
     currentUserUid,
     users,
     zIndex,
+    isActive,
     onActivate,
     position,
     setPosition,
@@ -46,7 +48,7 @@ const Messenger = ({
     useEffect(() => {
 
         // 대화 상대가 없거나 메신저가 뒤에 있다면 종료
-        if (!selectedUserUid || zIndex !== 2) return
+        if (!selectedUserUid || !isActive) return
 
         const handleReadMessages = () => {
 
@@ -54,13 +56,11 @@ const Messenger = ({
             if (document.visibilityState !== 'visible') return
 
             // 선택한 상대에게 받은 안 읽은 메시지만 찾기
-            const unreadMessageIds = messages
-                .filter((message) =>
-                    message.senderUid === selectedUserUid &&
-                    message.receiverUid === currentUserUid &&
-                    message.read === false
-                )
-                .map((message) => message.id)
+            const unreadMessageIds = getUnreadMessages(
+                messages,
+                currentUserUid,
+                selectedUserUid
+            ).map((message) => message.id)
 
             if (unreadMessageIds.length === 0) return
 
@@ -86,7 +86,7 @@ const Messenger = ({
             )
         }
 
-    }, [messages, selectedUserUid, currentUserUid, zIndex])
+    }, [messages, selectedUserUid, currentUserUid, isActive])
 
     // 실제 메시지 전송 함수
     const handleSend = async (text) => {

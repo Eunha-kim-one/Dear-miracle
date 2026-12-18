@@ -87,6 +87,8 @@ export const useWindows = (resetKey) => {
 
         zIndex: activeWindow === name ? 2 : 1,
 
+        isActive: activeWindow === name,
+
         onActivate: () => setActiveWindow(name)
     })
 

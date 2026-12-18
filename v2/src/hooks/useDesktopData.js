@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { watchUsers } from '../services/users.js'
 import { watchPosts } from '../services/posts.js'
 import { watchMessages } from '../services/messages.js'
+import { getUnreadMessages } from '../utils/messages.js'
 
 // 바탕화면에서 사용하는 실시간 데이터 관리
 export const useDesktopData = (uid, enabled) => {
@@ -93,12 +94,16 @@ export const useDesktopData = (uid, enabled) => {
 
     }, [uid, enabled])
 
+    // 전체 안 읽은 메시지 개수
+    const unreadCount = getUnreadMessages(messages, uid).length
+
     // App에서 사용할 데이터 반환
     return {
         users,
         posts,
         messages,
         postsError,
-        messagesError
+        messagesError,
+        unreadCount
     }
 }

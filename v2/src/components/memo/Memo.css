@@ -1,0 +1,75 @@
+/* 바탕화면 메모 위젯 */
+.memo-win {
+    position: fixed;
+    right: 24px;
+    bottom: 84px;
+    width: 460px;
+    box-sizing: border-box;
+
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 14px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+
+    color: #333;
+    z-index: 0;
+}
+
+/* 메모 상단 제목 영역 */
+.memo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 10px 12px 6px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* 메모 복사 및 삭제 버튼 영역 */
+.memo-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.memo-actions button {
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    background: rgba(255, 255, 255, 0.65);
+    border-radius: 10px;
+    padding: 4px 8px;
+
+    color: #333;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+/* 메모 입력창 */
+.memo-area {
+    width: calc(100% - 24px);
+    margin: 0 12px 12px;
+    box-sizing: border-box;
+
+    min-height: 120px;
+    max-height: 40vh;
+    overflow-y: auto;
+    resize: none;
+
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 12px;
+    padding: 10px;
+
+    color: #333;
+    font-size: 12px;
+    line-height: 1.4;
+    font-family: inherit;
+
+    background: rgba(255, 255, 255, 0.6);
+}
+
+/* 모바일에서는 메모 위젯 숨기기 */
+@media (max-width: 980px) {
+    .memo-win {
+        display: none;
+    }
+}

@@ -2,6 +2,7 @@
 import Messenger from './components/messenger/Messenger.jsx'
 import Board from './components/board/Board.jsx'
 import DesktopIcon from './components/desktop/DesktopIcon.jsx'
+import Memo from './components/memo/Memo.jsx'
 import { useWindows } from './hooks/useWindows.js'
 import { useDesktopData } from './hooks/useDesktopData.js'
 import { useAuthProfile } from './hooks/useAuthProfile.js'
@@ -261,6 +262,9 @@ function App() {
 
 
       </div>
+      
+      {/* 메모 위젯 */}
+      <Memo />
 
       {/* 열려 있는 창 표시 */}
       <div className="desktop-windows">

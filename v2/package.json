@@ -6,9 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:local": "vite build --mode development",
+    "preview:local": "npm run build:local && node scripts/preview-local.js",
+    "deploy:push:dev": "firebase deploy --only functions:dear-miracle:notifyNewMessage --project dear-miracle-v2-dev --non-interactive",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "node --test",
+    "test:emulator": "firebase emulators:exec --only firestore --project demo-dear-miracle \"npm run test:rules\"",
     "test:rules": "node --test ./security-tests/firestore.rules-check.mjs"
   },
   "dependencies": {

@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "source": "functions",
+    "codebase": "dear-miracle",
+    "ignore": ["node_modules", ".git", "*.log", "*.test.js", "*.local"]
+  },
   "firestore": {
     "rules": "firestore.rules"
   },

@@ -1,6 +1,7 @@
 import { test, before, beforeEach, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { notifyRecipient } from '../functions/notify.js'
+import { commitMessageReads } from '../src/services/messageReads.js'
 import { readFileSync } from 'node:fs'
 
 import {
@@ -14,6 +15,7 @@ import {
     setDoc,
     getDoc,
     updateDoc,
+    writeBatch,
     deleteDoc,
     serverTimestamp,
     collection,
@@ -197,6 +199,46 @@ test('수신자의 읽음 처리 허용', async () => {
             read: true
         })
     )
+})
+
+test('수신자가 선택한 쪽지만 한 번에 읽음 처리한다', async () => {
+    const alice = testEnv.authenticatedContext('userA').firestore()
+    const bob = testEnv.authenticatedContext('userB').firestore()
+    await setDoc(doc(alice, 'messages', 'message2'), makeMessage())
+    await setDoc(doc(alice, 'messages', 'message3'), makeMessage())
+
+    await assertSucceeds(commitMessageReads(bob, ['message1', 'message2', 'message2']))
+    const read = async id => (await getDoc(doc(bob, 'messages', id))).data().read
+    assert.equal(await read('message1'), true)
+    assert.equal(await read('message2'), true)
+    assert.equal(await read('message3'), false)
+})
+
+test('쪽지 501개를 읽으면 두 번째 묶음까지 모두 반영된다', async () => {
+    const bob = testEnv.authenticatedContext('userB').firestore()
+    const ids = Array.from({ length: 500 }, (_, index) => 'bulk-' + index)
+    await testEnv.withSecurityRulesDisabled(async context => {
+        const db = context.firestore()
+        const seed = writeBatch(db)
+        for (const id of ids) seed.set(doc(db, 'messages', id), makeMessage())
+        await seed.commit()
+    })
+
+    await assertSucceeds(commitMessageReads(bob, [...ids, 'message1']))
+    const received = await getDocs(query(collection(bob, 'messages'), where('toUid', '==', 'userB')))
+    assert.equal(received.size, 501)
+    assert.ok(received.docs.every(message => message.data().read === true))
+})
+
+test('권한이 없는 쪽지가 섞이면 같은 묶음의 읽음 변경을 모두 거부한다', async () => {
+    const bob = testEnv.authenticatedContext('userB').firestore()
+    await setDoc(doc(bob, 'messages', 'outgoing'), makeMessage({
+        fromUid: 'userB', from: '유저B', toUid: 'userA', to: '유저A'
+    }))
+
+    await assertFails(commitMessageReads(bob, ['message1', 'outgoing']))
+    const original = await getDoc(doc(bob, 'messages', 'message1'))
+    assert.equal(original.data().read, false)
 })
 
 test('발신자의 임의 읽음 처리 차단', async () => {

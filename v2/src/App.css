@@ -14,6 +14,9 @@ body {
     top: 20px;
     left: 20px;
     z-index: 1;
+    bottom: 50px;
+    overflow-y: auto;
+    scrollbar-width: thin;
 
     display: flex;
     flex-direction: column;
@@ -40,6 +43,7 @@ body {
         top: 8px;
         left: 8px;
         right: 8px;
+        bottom: auto;
 
         display: grid;
         grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -63,13 +67,47 @@ body {
         height: 32px;
     }
 
-    .desktop-icons > button:not(.desktop-icon) {
-        padding: 6px 2px;
-        font-size: 11px;
-    }
 
     /* 상단 아이콘 영역을 제외한 화면에 창 배치 */
     .desktop-windows {
-        inset: 88px 10px 10px;
+        inset: 82px 8px 52px;
     }
+}
+.desktop-icons .desktop-icon { flex-shrink: 0; }
+.taskbar, .desktop-notice {
+    display: flex;
+    position: fixed;
+    z-index: 3;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(#fffE, #eeeE);
+    border: 1px solid #fff9;
+    box-shadow: 0 4px 22px #14202d30;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    max-width: calc(100% - 16px);
+}
+.taskbar { bottom: 6px; right: 8px; }
+.desktop-notice { bottom: 58px; right: 8px; overflow-wrap: anywhere; }
+.taskbar button, .desktop-notice button {
+    background: #fff9;
+    border: 1px solid #0002;
+    border-radius: 5px;
+    white-space: nowrap;
+    padding: 2px 6px;
+}
+.taskbar .profile-name {
+    max-width: 12em;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+.taskbar time { margin-left: 4px; }
+@media (max-width: 768px) {
+    .taskbar { left: 8px; font-size: 12px; gap: 4px; }
+    .taskbar time { margin-left: auto; }
+    .desktop-icons .desktop-icon { gap: 2px; padding: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .desktop-effects * { animation: none !important; }
 }

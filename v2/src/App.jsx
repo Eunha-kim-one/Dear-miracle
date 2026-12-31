@@ -11,7 +11,12 @@ import AuthPanel from './components/auth/AuthPanel.jsx'
 import { useWindows } from './hooks/useWindows.js'
 import { useDesktopData } from './hooks/useDesktopData.js'
 import { useAuthProfile } from './hooks/useAuthProfile.js'
+import { useNotifications } from './hooks/useNotifications.js'
+import { MESSAGE_NOTICE } from './utils/pushDevice.js'
 import { useState } from 'react'
+import Album from './components/desktop/Album.jsx'
+import Taskbar from './components/desktop/Taskbar.jsx'
+import camera from './assets/stickers/camera.webp'
 import { useWallpaper } from './hooks/useWallpaper.js'
 import './App.css'
 
@@ -33,18 +38,102 @@ function App() {
 
   } = useAuthProfile()
 
+  // Firebase가 로그인 상태를 확인하는 동안
+  if (!authReady) {
+    return (
+      <AuthPanel title="사용자 확인 중...">
+        <p>잠시만 기다려 주세요.</p>
+      </AuthPanel>
+    )
+  }
+
+  // 로그인하지 않은 사용자
+  if (!authUser) {
+    return (
+      <AuthPanel title="로그인">
+        <button onClick={handleLogin}>
+          Google 로그인
+        </button>
+      </AuthPanel>
+    )
+  }
+
+  // 프로필 조회 중
+  if (!profileReady) {
+    return (
+      <AuthPanel title="프로필 확인 중...">
+        <p>잠시만 기다려 주세요.</p>
+      </AuthPanel>
+    )
+  }
+
+  // 프로필 조회 실패
+  if (profileError) {
+    return (
+      <AuthPanel title="프로필 조회 실패">
+        <p className="auth-error">{profileError}</p>
+
+        <button onClick={handleLogout}>
+          로그아웃
+        </button>
+      </AuthPanel>
+    )
+  }
+
+  // 닉네임을 등록하지 않은 사용자
+  if (!profile) {
+    return (
+      <AuthPanel title="닉네임 등록">
+
+        <input
+          value={nickname}
+          onChange={(e) => setNickname(e.target.value)}
+          placeholder="사용할 닉네임"
+          aria-label="닉네임"
+          maxLength={30}
+        />
+
+        <button onClick={() => handleSaveNickname(nickname)}>
+          등록
+        </button>
+
+        {nicknameError && (
+          <p className="auth-error">
+            {nicknameError}
+          </p>
+        )}
+
+        <button onClick={handleLogout}>
+          로그아웃
+        </button>
+
+      </AuthPanel>
+    )
+  }
+
+  return <Desktop key={authUser.uid} authUser={authUser} profile={profile}
+    handleLogout={handleLogout} handleSaveNickname={handleSaveNickname} />
+}
+
+function Desktop({ authUser, profile, handleLogout, handleSaveNickname }) {
   // 창 관리 기능을 커스텀 훅에서 가져옴
   const {
     openWindows,
     openWindow,
     getWindowProps
-  } = useWindows(authUser?.uid)
+  } = useWindows()
 
   // 배경화면 변경 및 복원 기능
   const {
     changeWallpaper,
-    resetWallpaper
+    wallpapers, selectWallpaper, resetWallpaper
   } = useWallpaper()
+
+  // 푸시 알림 등록 상태 관리
+  const {
+    status: notificationStatus,
+    notice, setNotice, toggleNotifications, logout, onIncoming
+  } = useNotifications(authUser.uid)
 
   // 바탕화면에 필요한 실시간 데이터 가져오기
   const {
@@ -54,7 +143,7 @@ function App() {
     postsError,
     messagesError,
     unreadCount
-  } = useDesktopData(authUser?.uid, Boolean(profile))
+  } = useDesktopData(authUser.uid, Boolean(profile), onIncoming)
 
   // 현재 선택한 대화 상대 및 연결 게시글
   const [conversationTarget, setConversationTarget] = useState(null)
@@ -175,77 +264,14 @@ function App() {
   }
 
 
-    // Firebase가 로그인 상태를 확인하는 동안
-  if (!authReady) {
-    return (
-      <AuthPanel title="사용자 확인 중...">
-        <p>잠시만 기다려 주세요.</p>
-      </AuthPanel>
-    )
-  }
-
-  // 로그인하지 않은 사용자
-  if (!authUser) {
-    return (
-      <AuthPanel title="로그인">
-        <button onClick={handleLogin}>
-          Google 로그인
-        </button>
-      </AuthPanel>
-    )
-  }
-
-  // 프로필 조회 중
-  if (!profileReady) {
-    return (
-      <AuthPanel title="프로필 확인 중...">
-        <p>잠시만 기다려 주세요.</p>
-      </AuthPanel>
-    )
-  }
-
-  // 프로필 조회 실패
-  if (profileError) {
-    return (
-      <AuthPanel title="프로필 조회 실패">
-        <p className="auth-error">{profileError}</p>
-
-        <button onClick={handleLogout}>
-          로그아웃
-        </button>
-      </AuthPanel>
-    )
-  }
-
-  // 닉네임을 등록하지 않은 사용자
-  if (!profile) {
-    return (
-      <AuthPanel title="닉네임 등록">
-
-        <input
-          value={nickname}
-          onChange={(e) => setNickname(e.target.value)}
-          placeholder="사용할 닉네임"
-          aria-label="닉네임"
-          maxLength={30}
-        />
-
-        <button onClick={handleSaveNickname}>
-          등록
-        </button>
-
-        {nicknameError && (
-          <p className="auth-error">
-            {nicknameError}
-          </p>
-        )}
-
-        <button onClick={handleLogout}>
-          로그아웃
-        </button>
-
-      </AuthPanel>
-    )
+  const editNickname = async () => {
+    const value = window.prompt('새 닉네임을 입력하세요. 이전 글과 쪽지에는 당시 이름이 남아요.', profile.nickname)
+    if (value === null || value.trim() === profile.nickname) return
+    if (!value.trim() || value.trim().length > 30) {
+      setNotice('닉네임은 1~30자로 입력해 주세요.')
+      return
+    }
+    setNotice(await handleSaveNickname(value) ? '닉네임을 변경했어요.' : '닉네임 변경에 실패했어요.')
   }
 
   return (
@@ -254,11 +280,6 @@ function App() {
 
       {/* 바탕화면 아이콘 영역 */}
       <div className="desktop-icons">
-
-        <button onClick={handleLogout}>
-          로그아웃
-        </button>
-
         <DesktopIcon
           label="메신저"
           symbol="✉️"
@@ -279,25 +300,50 @@ function App() {
         />
 
         <DesktopIcon
-          label="기본 배경"
-          symbol="↩️"
-          onOpen={resetWallpaper}
+          label="사진첩"
+          icon={camera}
+          onOpen={() => openWindow('album')}
         />
 
-
+        <DesktopIcon
+          label={
+            notificationStatus === 'registered'
+              ? '알림 끄기'
+              : notificationStatus === 'registering'
+                ? '처리 중…'
+                : '알림 설정'
+          }
+          symbol="🔔"
+          onOpen={toggleNotifications}
+        />
       </div>
 
       {/* 메모 위젯 */}
       <Memo />
+      <Taskbar nickname={profile.nickname} onReset={resetWallpaper}
+        onLogout={() => logout(handleLogout)} onProfile={editNickname} />
+      {notice && (
+        <div role="status" className="desktop-notice">
+          {notice}
+          {notice === MESSAGE_NOTICE && (
+            <button onClick={() => { handleOpenMessenger(); setNotice('') }}>열기</button>
+          )}
+          <button aria-label="안내 닫기" onClick={() => setNotice('')}>×</button>
+        </div>
+      )}
 
       {/* 열려 있는 창 표시 */}
       <div className="desktop-windows">
 
+        {openWindows.album && (
+          <Album {...getWindowProps('album')}
+            photos={wallpapers.filter(photo => photo.id.startsWith('img'))}
+            onWallpaper={selectWallpaper} />
+        )}
+
         {openWindows.messenger && (
           <Messenger
-            {...getWindowProps('messenger')}
-
-            onClose={handleCloseMessenger}
+            windowProps={{ ...getWindowProps('messenger'), onClose: handleCloseMessenger }}
             conversationTarget={selectedConversation}
             onSelectConversation={handleSelectConversation}
 
@@ -315,14 +361,13 @@ function App() {
 
         {openWindows.board && (
           <Board
-            {...getWindowProps('board')}
+            windowProps={{ ...getWindowProps('board'), onClose: handleCloseBoard }}
 
             posts={posts}
             postsError={postsError}
             currentUser={profile.nickname}
             currentUserUid={authUser.uid}
             onMessageAuthor={handleOpenPostMessage}
-            onClose={handleCloseBoard}
             selectedPostId={selectedPostId}
             onSelectPost={handleSelectPost}
           />

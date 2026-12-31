@@ -12,24 +12,20 @@ import './Messenger.css'
 
 
 const Messenger = ({
-    onClose,
+    windowProps,
     messages,
     messagesError,
     currentUser,
     currentUserUid,
     users,
-    zIndex,
-    isActive,
-    onActivate,
-    position,
-    setPosition,
-    titlebarRef,
     conversationTarget,
     onSelectConversation,
     posts,
     onClearPostLink,
     onOpenLinkedPost
 }) => {
+
+    const { isActive } = windowProps
 
     // 부모에게 전달받은 대화 상대 UID
     const selectedUserUid = conversationTarget?.uid ?? null
@@ -167,12 +163,7 @@ const Messenger = ({
         <WindowFrame
             title="메신저"
             className="messenger-frame"
-            onClose={onClose}
-            zIndex={zIndex}
-            onActivate={onActivate}
-            position={position}
-            setPosition={setPosition}
-            titlebarRef={titlebarRef}
+            {...windowProps}
         >
 
             <div className="messenger-ui">
@@ -262,6 +253,7 @@ const Messenger = ({
                     )}
 
                     <MessageInput
+                        key={selectedUserUid}
                         onSend={handleSend}
                         disabled={!selectedUser}
                     />

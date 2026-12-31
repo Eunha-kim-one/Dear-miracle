@@ -16,6 +16,8 @@
     border-radius: 6px;
 
     color: white;
+    background-color: #12214240;
+    backdrop-filter: blur(5px);
     font-size: 12px;
     text-shadow: 0 1px 4px #333;
     cursor: pointer;
@@ -36,7 +38,7 @@
 
 /* 마우스를 올렸을 때 선택 영역 표시 */
 .desktop-icon:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(17, 38, 71, 0.5);
     border-color: rgba(255, 255, 255, 0.4);
 }
 

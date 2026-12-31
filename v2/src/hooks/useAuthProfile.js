@@ -61,7 +61,7 @@ export const useAuthProfile = () => {
                 if (!cancelled) {
                     setProfile(data)
                 }
-            } catch (error) {
+            } catch {
                 if (!cancelled) {
                     setProfileError('사용자 정보 조회에 실패했습니다.')
                 }
@@ -99,11 +99,11 @@ export const useAuthProfile = () => {
     }
 
     // 닉네임 등록
-    const handleSaveNickname = async () => {
+    const handleSaveNickname = async (value) => {
 
         if (!authUser) return
 
-        const cleanNickname = nickname.trim()
+        const cleanNickname = value.trim()
 
         if (!cleanNickname || cleanNickname.length > 30) {
             setNicknameError('닉네임을 1~30자로 입력하세요.')
@@ -118,6 +118,7 @@ export const useAuthProfile = () => {
             if (auth.currentUser?.uid === uid) {
                 setProfile({ nickname: cleanNickname })
                 setNicknameError('')
+                return true
             }
 
         } catch (error) {

@@ -5,7 +5,7 @@ import { watchMessages } from '../services/messages.js'
 import { getUnreadMessages } from '../utils/messages.js'
 
 // 바탕화면에서 사용하는 실시간 데이터 관리
-export const useDesktopData = (uid, enabled) => {
+export const useDesktopData = (uid, enabled, onIncoming) => {
 
     // 데이터 관련 State
     const [users, setUsers] = useState([])
@@ -18,14 +18,7 @@ export const useDesktopData = (uid, enabled) => {
 
     useEffect(() => {
 
-        // 계정 또는 구독 상태가 변경되면 초기화
-        setUsers([])
-        setPosts([])
-        setMessages([])
-        setPostsError('')
-        setMessagesError('')
-
-        // 로그인 및 프로필 등록 여부 확인
+        // 계정이 바뀌면 상위 Desktop이 새로 마운트된다.
         if (!uid || !enabled) return
 
         let active = true
@@ -79,7 +72,8 @@ export const useDesktopData = (uid, enabled) => {
                 console.error('메시지 조회 실패:', error.code)
                 setMessages([])
                 setMessagesError('메시지를 가져오지 못했습니다.')
-            }
+            },
+            onIncoming
         )
 
         // 계정 변경 또는 로그아웃 시 모든 감시 종료
@@ -92,7 +86,7 @@ export const useDesktopData = (uid, enabled) => {
             unsubscribeMessages()
         }
 
-    }, [uid, enabled])
+    }, [uid, enabled, onIncoming])
 
     // 전체 안 읽은 메시지 개수
     const unreadCount = getUnreadMessages(messages, uid).length

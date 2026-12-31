@@ -8,12 +8,7 @@ import {
 } from '../../services/posts.js'
 
 const Board = ({
-    onClose,
-    zIndex,
-    onActivate,
-    position,
-    setPosition,
-    titlebarRef,
+    windowProps,
     posts,
     currentUser,
     currentUserUid,
@@ -99,7 +94,7 @@ const Board = ({
     // 선택한 게시글을 Firestore에서 삭제
     const handleDeletePost = async () => {
 
-        if (!isOwner || isBusy) return
+        if (!isOwner || isBusy || !confirm('이 게시글을 삭제할까요?')) return
 
         setIsBusy(true)
         setActionError('')
@@ -139,14 +134,13 @@ const Board = ({
     return (
         <WindowFrame
             title="게시판"
-            onClose={onClose}
-            zIndex={zIndex}
-            onActivate={onActivate}
-            position={position}
-            setPosition={setPosition}
-            titlebarRef={titlebarRef}
+            {...windowProps}
         >
             <div className="board-ui">
+                <details>
+                    <summary>교류 게시판 이용 안내</summary>
+                    <p>동아리 회원에게 공개되는 게시판이에요. 활동이 끝나면 글에 한 줄 기록을 남겨 주세요. 작성자에게는 쪽지를 보낼 수 있어요.</p>
+                </details>
 
                 {/* 게시글 작성 및 수정 영역 */}
                 <div className="board-editor">
@@ -227,7 +221,7 @@ const Board = ({
                             <strong>{post.title}</strong>
 
                             <span className="board-meta">
-                                {post.author}
+                                {post.author} · {post.createdAt?.toDate?.().toLocaleDateString('ko-KR')}
                             </span>
                         </button>
                     ))}

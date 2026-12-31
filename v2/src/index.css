@@ -44,6 +44,13 @@ body {
     min-height: 100svh;
 }
 
+#root > p[role="alert"] {
+    margin: auto;
+    padding: 32px;
+    color: white;
+    text-align: center;
+}
+
 /* 입력 요소에도 공통 글꼴 적용 */
 button,
 input,

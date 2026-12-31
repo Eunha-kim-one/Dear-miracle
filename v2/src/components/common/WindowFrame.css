@@ -6,7 +6,10 @@
 
     /* 창의 공통 디자인 */
     width: 420px;
-    max-width: calc(100% - 32px);
+    max-width: calc(100% - 116px);
+    max-height: calc(100dvh - 58px);
+    display: flex;
+    flex-direction: column;
     /* 지정한 좌표와 실제 창 위치를 일치시키기 위해 여백 제거 */
     margin: 0;
 
@@ -31,7 +34,7 @@
     /* 터치 드래그 중 브라우저 스크롤 방지 */
     user-select: none;
     /* 제목 텍스트가 드래그로 선택되는 것 방지 */
-    height: 30px;
+    flex: 0 0 32px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -82,8 +85,10 @@
 }
 
 .window-frame .btn {
-    width: 16px;
-    height: 16px;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    line-height: 1;
     padding: 0;
     border-radius: 2px;
     border: 1px solid rgba(0, 0, 0, 0.35);
@@ -96,12 +101,13 @@
 
 /* 창 내부 콘텐츠 */
 .window-frame .window-content {
+    overflow: auto;
     background: var(--glass);
     padding: 8px;
     color: var(--text);
 }
 
-.window-frame .title-btns .btn {
+.window-frame .title-btns .close {
     background-image: url('../../assets/icons/close.png');
     background-repeat: no-repeat;
     background-position: center;
@@ -145,4 +151,22 @@
         min-height: 0;
         overflow-y: auto;
     }
+}
+
+.window-frame[hidden] { display: none; }
+.window-frame.active .dot { background: #8bb6ed; }
+.window-frame.active { box-shadow: var(--shadow-strong); }
+@media (min-width: 769px) {
+    .desktop-windows .window-frame.maximized {
+        left: 106px !important;
+        top: 6px !important;
+        width: calc(100% - 116px);
+        height: calc(100dvh - 58px);
+    }
+    .maximized .window-content { flex: 1; }
+    .maximized .messenger-ui, .maximized .board-ui { height: 100%; max-height: none; }
+}
+@media (max-width: 768px) {
+    .window-frame:not(.active), .window-frame .maximize { display: none; }
+    .window-frame { max-height: none; }
 }

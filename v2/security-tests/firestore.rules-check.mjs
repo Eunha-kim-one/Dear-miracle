@@ -1,4 +1,6 @@
 import { test, before, beforeEach, after } from 'node:test'
+import assert from 'node:assert/strict'
+import { notifyRecipient } from '../functions/notify.js'
 import { readFileSync } from 'node:fs'
 
 import {
@@ -709,4 +711,26 @@ test('프로필이 없어도 본인의 기존 기기 등록은 삭제할 수 있
     await assertSucceeds(
         deleteDoc(doc(db, 'pushDevices', testFid))
     )
+})
+
+test('기기 등록 → 쪽지 생성 → 수신자만 발송 → 등록 해제 후 발송 중단', async () => {
+    const alice = testEnv.authenticatedContext('userA').firestore()
+    const bob = testEnv.authenticatedContext('userB').firestore()
+    await setDoc(doc(alice, 'pushDevices', testFid), makePushDevice())
+    const target = doc(bob, 'pushDevices', secondFid)
+    await setDoc(target, makePushDevice({ ownerUid: 'userB' }))
+    await setDoc(doc(alice, 'messages', 'push-check'), makeMessage())
+    const sent = []
+    const dispatch = () => testEnv.withSecurityRulesDisabled(async context => {
+        const db = context.firestore()
+        const data = (await getDoc(doc(db, 'messages', 'push-check'))).data()
+        const devices = await getDocs(query(collection(db, 'pushDevices'),
+            where('ownerUid', '==', data.toUid)))
+        await notifyRecipient(data, devices.docs, payload => sent.push(payload.fid))
+    })
+    await dispatch()
+    assert.deepEqual(sent, [secondFid])
+    await deleteDoc(target)
+    await dispatch()
+    assert.deepEqual(sent, [secondFid])
 })

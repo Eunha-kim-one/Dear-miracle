@@ -1,4 +1,5 @@
 import { db } from './firebase.js'
+import { createIncomingListener } from '../utils/messages.js'
 
 import {
     collection,
@@ -59,7 +60,7 @@ const convertMessages = (snapshot) => {
 }
 
 // 내가 주고받은 메시지를 실시간으로 감시
-export const watchMessages = (uid, callback, onError) => {
+export const watchMessages = (uid, callback, onError, onIncoming) => {
 
     let sentMessages = null
     let receivedMessages = null
@@ -118,11 +119,14 @@ export const watchMessages = (uid, callback, onError) => {
     )
 
     // 받은 메시지 감시
+    const checkIncoming = createIncomingListener(onIncoming)
     const unsubscribeReceived = onSnapshot(
         receivedQuery,
+        { includeMetadataChanges: true },
         (snapshot) => {
             receivedMessages = convertMessages(snapshot)
             combineMessages()
+            if (active) checkIncoming(snapshot)
         },
         handleError
     )

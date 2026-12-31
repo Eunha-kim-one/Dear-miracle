@@ -1,3 +1,16 @@
+// 캐시에서 불러온 대화와 첫 서버 응답은 기존 기록으로 처리한다.
+export function createIncomingListener(onIncoming) {
+    let ready = false
+    return snapshot => {
+        if (snapshot.metadata.fromCache) return
+        if (ready && snapshot.docChanges().some(change =>
+            change.type === 'added' && change.doc.data().read === false)) {
+            onIncoming?.()
+        }
+        ready = true
+    }
+}
+
 // 내가 받은 안 읽은 메시지 찾기
 // senderUid가 지정되면 특정 상대의 메시지만 찾음
 export const getUnreadMessages = (

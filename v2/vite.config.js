@@ -3,6 +3,18 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
+    build: {
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        { name: 'db', test: /node_modules[\\/]@firebase[\\/]firestore[\\/]/ },
+                        { name: 'firebase-core', test: /node_modules[\\/]@firebase[\\/](?!firestore[\\/])/ }
+                    ]
+                }
+            }
+        }
+    },
     plugins: [
         react(),
 
@@ -22,6 +34,7 @@ export default defineConfig({
 
             // 빌드된 정적 파일만 캐싱 대상으로 지정
             injectManifest: {
+                rollupFormat: 'iife',
                 globPatterns: [
                     'index.html',
                     'assets/**/*.{js,css,png,jpg,jpeg,webp,svg,woff,woff2}',

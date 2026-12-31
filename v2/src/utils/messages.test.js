@@ -1,9 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+    createIncomingListener,
     getUnreadMessages,
     getConversationLists
 } from './messages.js'
+
+test('처음 불러온 기록과 읽음 변경은 제외하고 새로운 수신 묶음에 한 번만 알림', () => {
+    let count = 0
+    const listen = createIncomingListener(() => count++)
+    const change = (type, read) => ({ type, doc: { data: () => ({ read }) } })
+    const receive = (fromCache, ...changes) =>
+        listen({ metadata: { fromCache }, docChanges: () => changes })
+    const incoming = change('added', false)
+    receive(true, incoming)
+    receive(false, incoming)
+    receive(false, change('modified', true), change('added', true))
+    assert.equal(count, 0)
+    receive(false, incoming, incoming)
+    assert.equal(count, 1)
+})
 
 
 // 1. 내가 받은 안 읽은 메시지
